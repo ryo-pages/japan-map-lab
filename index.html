@@ -473,12 +473,20 @@
       <div id="map-toolbar" class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-1.5rem)] lg:max-w-[calc(100%-460px)] xl:max-w-[calc(100%-490px)] pointer-events-auto">
         <div class="game-floating-pill px-2 py-1.5 rounded-2xl flex items-center gap-1 overflow-x-auto max-w-full" id="region-zoom-buttons">
           <button onclick="zoomToRegion('all')" data-region="all" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow whitespace-nowrap">全国</button>
-          <button onclick="zoomToRegion('hokkaido_tohoku')" data-region="hokkaido_tohoku" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">北海道・東北</button>
-          <button onclick="zoomToRegion('kanto')" data-region="kanto" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">関東</button>
-          <button onclick="zoomToRegion('chubu')" data-region="chubu" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中部</button>
-          <button onclick="zoomToRegion('kinki')" data-region="kinki" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">近畿</button>
-          <button onclick="zoomToRegion('chugoku_shikoku')" data-region="chugoku_shikoku" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中国・四国</button>
-          <button onclick="zoomToRegion('kyushu')" data-region="kyushu" class="zoom-btn px-2 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">九州・沖縄</button>
+          <button onclick="zoomToRegion('hokkaido_tohoku')" data-region="hokkaido_tohoku" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">北海道・東北</button>
+          <button onclick="zoomToRegion('kanto')" data-region="kanto" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">関東</button>
+          <button onclick="zoomToRegion('chubu')" data-region="chubu" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中部</button>
+          <button onclick="zoomToRegion('kinki')" data-region="kinki" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">近畿</button>
+          <button onclick="zoomToRegion('chugoku_shikoku')" data-region="chugoku_shikoku" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中国・四国</button>
+          <button onclick="zoomToRegion('kyushu')" data-region="kyushu" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">九州</button>
+          <button onclick="zoomToRegion('okinawa')" data-region="okinawa" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">沖縄</button>
+        </div>
+
+        <!-- 地図の拡大・縮小・リセット微調整ボタン -->
+        <div class="game-floating-pill px-1.5 py-1 rounded-2xl flex items-center gap-1" title="ホイールやドラッグでも地図を微調整できます">
+          <button onclick="adjustMapZoom(0.8)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="拡大（スクロール上）">＋</button>
+          <button onclick="adjustMapZoom(1.25)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="縮小（スクロール下）">－</button>
+          <button onclick="zoomToRegion(state.zoomRegion)" class="px-2 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] font-extrabold flex items-center justify-center" title="今の地方の表示位置に戻す">↺</button>
         </div>
 
         <!-- 電子黒板モード専用ツールバー -->
@@ -1474,7 +1482,21 @@
       chubu: '450 380 300 320',
       kinki: '350 520 260 260',
       chugoku_shikoku: '180 550 320 290',
-      kyushu: '0 580 340 420'
+      kyushu: '120 620 240 280',
+      okinawa: '0 760 220 220',
+      kyushu_okinawa: '0 580 340 420'
+    };
+
+    // 地図のスクロール拡大・縮小＆ドラッグ移動用の状態
+    const mapPanZoom = {
+      vb: { x: 0, y: 0, w: 1000, h: 1000 },
+      isDragging: false,
+      dragMoved: false,
+      justDragged: false,
+      startClientX: 0,
+      startClientY: 0,
+      startVb: null,
+      pinchDist: null
     };
 
     const TRICKY_IDS = ['tottori', 'shimane', 'ibaraki', 'ehime', 'niigata', 'gifu', 'shiga', 'gunma', 'tochigi', 'fukui', 'fukushima', 'fukuoka'];
@@ -1922,6 +1944,10 @@
       const vb = importedSvg.getAttribute('viewBox') || '0 0 1000 1000';
       document.getElementById('japan-map-svg').setAttribute('viewBox', vb);
       REGION_VIEWBOX.all = vb;
+      const parts = vb.split(/\s+/).map(Number);
+      if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+        mapPanZoom.vb = { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+      }
 
       const boundary = importedSvg.querySelector('.boundary-line');
       if (boundary) {
@@ -2027,7 +2053,9 @@
         chubu: p => p.region === 'chubu',
         kinki: p => p.region === 'kinki',
         chugoku_shikoku: p => p.region === 'chugoku' || p.region === 'shikoku',
-        kyushu: p => p.region === 'kyushu'
+        kyushu: p => p.region === 'kyushu' && p.id !== 'okinawa',
+        okinawa: p => p.id === 'okinawa',
+        kyushu_okinawa: p => p.region === 'kyushu'
       };
 
       Object.entries(regionDefs).forEach(([key, filterFn]) => {
@@ -2042,7 +2070,7 @@
           maxY = Math.max(maxY, b.y + b.height);
         });
         if (minX < Infinity) {
-          const pad = key === 'kyushu' ? 45 : 35;
+          const pad = key === 'okinawa' ? 40 : (key === 'kyushu_okinawa' ? 45 : 35);
           const x = Math.max(0, Math.floor(minX - pad));
           const y = Math.max(0, Math.floor(minY - pad));
           const w = Math.min(1000 - x, Math.ceil(maxX - minX + pad * 2));
@@ -2262,6 +2290,7 @@
     // 6. 都道府県クリック時の処理
     // =========================================================================
     function handlePrefClick(prefId) {
+      if (mapPanZoom.justDragged) return;
       if (state.mode === 'explore') {
         playSound('click');
         state.selectedPrefId = prefId;
@@ -2384,8 +2413,14 @@
       }
       if (scope === 'all') pool = pool.slice(0, 10);
 
-      if (REGION_VIEWBOX[scope]) zoomToRegion(scope);
-      else zoomToRegion('all');
+      if (scope === 'kyushu') {
+        zoomToRegion('all');
+        applyViewBoxFromString(REGION_VIEWBOX.kyushu_okinawa);
+      } else if (REGION_VIEWBOX[scope]) {
+        zoomToRegion(scope);
+      } else {
+        zoomToRegion('all');
+      }
 
       state.quiz = {
         active: true,
@@ -2710,11 +2745,11 @@
       if (isSame) {
         // 初期キャラと装備キャラが同じ場合は1体を特大表示
         const wrap = document.createElement('div');
-        wrap.className = 'relative -mt-12 w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center text-8xl drop-shadow-[0_12px_20px_rgba(0,0,0,0.88)] overflow-visible transition-transform duration-300 hover:scale-105';
-        renderCharVisual(wrap, originId, mainBd.bossIcon, 'w-full h-full object-contain scale-110');
+        wrap.className = 'relative -mt-14 w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center text-8xl drop-shadow-[0_12px_20px_rgba(0,0,0,0.88)] overflow-visible transition-transform duration-300 hover:scale-105';
+        renderCharVisual(wrap, originId, mainBd.bossIcon, 'w-full h-full object-contain scale-115');
         stage.appendChild(wrap);
       } else {
-        // 初期キャラ（本拠地）と装備キャラを並べて表示！フォーカス中を大きく、もう一方を小さくし、押すとサイズごと切り替わる
+        // 初期キャラ（本拠地）と装備キャラを並べて表示！メインを特大・サブをコンパクトにしてタップでサイズ切替
         const eqBd = BATTLE_DATA[eqId];
         const origBd = BATTLE_DATA[originId];
 
@@ -2725,26 +2760,17 @@
           btn.onclick = () => toggleMyPrefWidgetFocus(slotRole);
           btn.className = `relative flex flex-col items-center justify-end overflow-visible transition-all duration-300 focus:outline-none ${
             isBig
-              ? 'z-20 -mt-12 scale-100 cursor-pointer hover:scale-105'
-              : 'z-10 -mt-2 opacity-90 hover:opacity-100 hover:scale-110 cursor-pointer'
+              ? 'z-20 -mt-16 scale-100 cursor-pointer hover:scale-105'
+              : 'z-10 mb-1 opacity-85 hover:opacity-100 hover:scale-115 cursor-pointer'
           }`;
 
           const imgWrap = document.createElement('div');
           imgWrap.className = isBig
-            ? 'w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center text-7xl drop-shadow-[0_12px_20px_rgba(0,0,0,0.9)] overflow-visible transition-all duration-300'
-            : 'w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-5xl drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)] overflow-visible transition-all duration-300';
-          renderCharVisual(imgWrap, prefId, bd.bossIcon, 'w-full h-full object-contain scale-110');
-
-          const miniTag = document.createElement('span');
-          miniTag.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold border shadow transition-all -mt-2 ${
-            slotRole === 'equipped'
-              ? (isBig ? 'bg-amber-400 text-slate-950 border-amber-100' : 'bg-amber-950/90 text-amber-200 border-amber-400/70')
-              : (isBig ? 'bg-sky-400 text-slate-950 border-sky-100' : 'bg-sky-950/90 text-sky-200 border-sky-400/70')
-          }`;
-          miniTag.textContent = slotRole === 'equipped' ? '⚡ そうび中' : '🏠 本拠地';
+            ? 'w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center text-8xl drop-shadow-[0_14px_22px_rgba(0,0,0,0.92)] overflow-visible transition-all duration-300'
+            : 'w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center text-4xl drop-shadow-[0_6px_10px_rgba(0,0,0,0.85)] overflow-visible transition-all duration-300';
+          renderCharVisual(imgWrap, prefId, bd.bossIcon, isBig ? 'w-full h-full object-contain scale-115' : 'w-full h-full object-contain');
 
           btn.appendChild(imgWrap);
-          btn.appendChild(miniTag);
           return btn;
         };
 
@@ -4068,47 +4094,62 @@
       state.blank.painted = {};
       playSound('click');
       renderMap();
-      showToast('白地図の色をリセットしました');
+      showToast('📄 白地図の色をすべて白に戻しました');
     }
 
     function downloadBlankMapPNG() {
-      const svgEl = document.getElementById('japan-map-svg');
-      if (!svgEl) return;
-      const serializer = new XMLSerializer();
-      const svgStr = serializer.serializeToString(svgEl);
-      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
+      const svg = document.getElementById('japan-map-svg');
+      if (!svg) return;
+      try {
+        const clone = svg.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('width', '1200');
+        clone.setAttribute('height', '1200');
 
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1600;
-        canvas.height = 1600;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = document.getElementById('blank-opt-sea').checked ? '#ffffff' : '#bae6fd';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
+        const svgData = new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1200;
+          canvas.height = 1200;
+          const ctx = canvas.getContext('2d');
+          const whiteSea = document.getElementById('blank-opt-sea').checked;
+          ctx.fillStyle = whiteSea ? '#ffffff' : '#5cc4f5';
+          ctx.fillRect(0, 0, 1200, 1200);
+          ctx.drawImage(img, 0, 0, 1200, 1200);
+          URL.revokeObjectURL(url);
 
-        const a = document.createElement('a');
-        a.download = `hakuchizu_${state.zoomRegion}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        playSound('correct');
-        showToast('📄 白地図PNG画像を保存しました！');
-      };
-      img.src = url;
+          const link = document.createElement('a');
+          link.download = `japan_blank_map_${state.zoomRegion}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          playSound('fanfare');
+          showToast('⬇️ 白地図画像をPNGで保存しました！');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('⚠️ 画像の書き出しに失敗しました');
+        };
+        img.src = url;
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ 画像の書き出し中にエラーが発生しました');
+      }
     }
 
     // =========================================================================
-    // 11. 先生用 授業URL発行モーダル
+    // 11. 先生用：授業スタートURL発行モーダル
     // =========================================================================
     function openTeacherModal() {
+      playSound('click');
       updateGeneratedURL();
       document.getElementById('teacher-modal').classList.remove('hidden');
     }
 
     function closeTeacherModal() {
+      playSound('click');
       document.getElementById('teacher-modal').classList.add('hidden');
     }
 
@@ -4116,114 +4157,275 @@
       const mode = document.getElementById('url-gen-mode').value;
       const scope = document.getElementById('url-gen-scope').value;
       const text = document.getElementById('url-gen-text').value;
-      const base = window.location.origin + window.location.pathname;
+      const base = window.location.href.split('?')[0];
       const params = new URLSearchParams({ mode, scope, text });
       document.getElementById('generated-url-input').value = `${base}?${params.toString()}`;
     }
 
     function copyGeneratedURL() {
       const input = document.getElementById('generated-url-input');
+      if (!input) return;
       input.select();
       try {
-        document.execCommand('copy');
-        playSound('correct');
-        showToast('📋 授業スタートURLをコピーしました！');
+        navigator.clipboard.writeText(input.value).then(() => {
+          playSound('correct');
+          showToast('📋 授業用URLをコピーしました！');
+        }).catch(() => {
+          document.execCommand('copy');
+          playSound('correct');
+          showToast('📋 授業用URLをコピーしました！');
+        });
       } catch (e) {
-        showToast('URLを選択してコピーしてください');
+        document.execCommand('copy');
+        showToast('📋 授業用URLをコピーしました！');
       }
     }
 
     // =========================================================================
-    // 12. タイトル画面・モード切替・地方ズーム・トースト通知
+    // 12. タイトル画面＆学習モード切替・地図ズーム操作
     // =========================================================================
     function updateTitleScreenStats() {
       const countEl = document.getElementById('title-conquest-count');
-      const homeEl = document.getElementById('title-home-pref');
       if (countEl) countEl.textContent = `${state.battle.conquered.length} / 47`;
+
+      const homeEl = document.getElementById('title-home-pref');
       if (homeEl) {
-        const homePref = PREFECTURES.find(p => p.id === (state.homePrefId || state.battle.originPrefId));
-        homeEl.textContent = homePref ? homePref.name : 'まだ未登録';
+        const homeId = state.battle.originPrefId || state.homePrefId;
+        const p = PREFECTURES.find(item => item.id === homeId);
+        homeEl.textContent = p ? p.name : 'まだ未登録';
       }
     }
 
     function openTitleScreen() {
+      playSound('click');
       if (state.quiz.active) stopQuiz();
       if (state.battle.inArena) closeBattleArena(false);
       updateTitleScreenStats();
       document.getElementById('title-screen').classList.remove('hidden');
-      playSound('click');
     }
 
     function enterGameMode(mode) {
+      playSound('click');
       document.getElementById('title-screen').classList.add('hidden');
       switchMode(mode);
     }
 
-    function switchMode(newMode) {
-      if (state.quiz.active && newMode !== 'quiz') stopQuiz();
-      if (state.battle.inArena && newMode !== 'battle') closeBattleArena(false);
-      if (state.board.isFullscreen && newMode !== 'board') toggleBoardFullscreen();
+    function switchMode(mode) {
+      if (state.quiz.active && mode !== 'quiz') stopQuiz();
+      if (state.battle.inArena && mode !== 'battle') closeBattleArena(false);
+      if (state.board.drawMode && mode !== 'board') toggleDrawMode();
+      if (state.board.isFullscreen && mode !== 'board') toggleBoardFullscreen();
 
-      state.mode = newMode;
-      playSound('click');
+      state.mode = mode;
 
-      // タブのアクティブ切替
-      document.querySelectorAll('.mode-tab').forEach(tab => {
-        const active = tab.id === `tab-${newMode}`;
+      // ヘッダータブのアクティブ表示切替
+      ['explore', 'quiz', 'battle', 'board', 'blank'].forEach(m => {
+        const tab = document.getElementById(`tab-${m}`);
+        if (!tab) return;
+        const active = m === mode;
         tab.className = `mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap ${
           active
-            ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 shadow'
-            : 'text-slate-200 hover:bg-white/10'
+            ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow'
+            : 'text-slate-300 hover:text-white hover:bg-white/10'
         }`;
       });
 
-      // 右サイドパネル内の切替
-      ['explore', 'quiz', 'board', 'blank'].forEach(m => {
-        const panel = document.getElementById(`panel-${m}`);
-        if (panel) panel.classList.toggle('hidden', m !== newMode);
-      });
-
-      // 電子黒板ツールバー
-      document.getElementById('board-tools').classList.toggle('hidden', newMode !== 'board');
-
-      // 陣取りバトル専用：全画面対角線HUD（左上・右下・右上割合）vs 通常サイドパネル
-      const isBattle = newMode === 'battle';
+      const isBattle = mode === 'battle';
       const sidePanel = document.getElementById('side-panel');
-      const hudLeft = document.getElementById('battle-hud-left');
-      const hudRight = document.getElementById('battle-hud-right');
-      const ratioWidget = document.getElementById('battle-ratio-widget');
       const mapWrapper = document.getElementById('map-wrapper');
-      const mapToolbar = document.getElementById('map-toolbar');
-      const mapLegend = document.getElementById('map-legend');
-      const selectBanner = document.getElementById('battle-select-banner');
-
-      sidePanel.classList.toggle('hidden', isBattle);
-      hudLeft.classList.toggle('hidden', !isBattle);
-      hudRight.classList.toggle('hidden', !isBattle);
-      if (ratioWidget) ratioWidget.classList.toggle('hidden', !isBattle);
 
       if (isBattle) {
+        sidePanel.classList.add('hidden');
         mapWrapper.classList.remove('lg:pr-[435px]', 'xl:pr-[465px]');
-        mapToolbar.classList.remove('lg:max-w-[calc(100%-460px)]', 'xl:max-w-[calc(100%-490px)]');
-        mapLegend.classList.remove('lg:max-w-[calc(100%-460px)]', 'xl:max-w-[calc(100%-490px)]');
+        document.getElementById('battle-hud-left').classList.remove('hidden');
+        document.getElementById('battle-hud-right').classList.remove('hidden');
+        document.getElementById('battle-ratio-widget').classList.remove('hidden');
         initBattlePanelUI();
       } else {
-        if (selectBanner) selectBanner.classList.add('hidden');
         if (!state.board.isFullscreen) {
+          sidePanel.classList.remove('hidden');
           mapWrapper.classList.add('lg:pr-[435px]', 'xl:pr-[465px]');
         }
-        mapToolbar.classList.add('lg:max-w-[calc(100%-460px)]', 'xl:max-w-[calc(100%-490px)]');
-        mapLegend.classList.add('lg:max-w-[calc(100%-460px)]', 'xl:max-w-[calc(100%-490px)]');
+        document.getElementById('battle-hud-left').classList.add('hidden');
+        document.getElementById('battle-hud-right').classList.add('hidden');
+        document.getElementById('battle-ratio-widget').classList.add('hidden');
+        const selectBanner = document.getElementById('battle-select-banner');
+        if (selectBanner) selectBanner.classList.add('hidden');
+
+        ['explore', 'quiz', 'board', 'blank'].forEach(m => {
+          const panel = document.getElementById(`panel-${m}`);
+          if (panel) panel.classList.toggle('hidden', m !== mode);
+        });
       }
 
+      document.getElementById('board-tools').classList.toggle('hidden', mode !== 'board');
+      document.getElementById('quiz-banner').classList.toggle('hidden', !(mode === 'quiz' && state.quiz.active));
+
       renderMap();
+      setTimeout(resizeDrawCanvas, 150);
+    }
+
+    function applyViewBox(x, y, w, h) {
+      const minSize = 110;
+      const maxSize = 1150;
+      const clampedW = Math.max(minSize, Math.min(maxSize, w));
+      const clampedH = Math.max(minSize, Math.min(maxSize, h));
+      const clampedX = Math.max(-250, Math.min(1150 - clampedW, x));
+      const clampedY = Math.max(-250, Math.min(1150 - clampedH, y));
+
+      mapPanZoom.vb = { x: clampedX, y: clampedY, w: clampedW, h: clampedH };
+      const svg = document.getElementById('japan-map-svg');
+      if (svg) {
+        svg.setAttribute('viewBox', `${clampedX.toFixed(1)} ${clampedY.toFixed(1)} ${clampedW.toFixed(1)} ${clampedH.toFixed(1)}`);
+      }
+    }
+
+    function applyViewBoxFromString(vbStr) {
+      if (!vbStr) return;
+      const parts = vbStr.split(/\s+/).map(Number);
+      if (parts.length === 4 && parts.every(n => !isNaN(n))) {
+        applyViewBox(parts[0], parts[1], parts[2], parts[3]);
+      }
+    }
+
+    function adjustMapZoom(factor, centerClientX = null, centerClientY = null) {
+      const svg = document.getElementById('japan-map-svg');
+      if (!svg) return;
+      const { x, y, w, h } = mapPanZoom.vb;
+      const newW = Math.max(110, Math.min(1150, w * factor));
+      const newH = Math.max(110, Math.min(1150, h * factor));
+
+      let rx = 0.5;
+      let ry = 0.5;
+      if (centerClientX !== null && centerClientY !== null) {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rx = Math.max(0, Math.min(1, (centerClientX - rect.left) / rect.width));
+          ry = Math.max(0, Math.min(1, (centerClientY - rect.top) / rect.height));
+        }
+      }
+
+      const newX = x + (w - newW) * rx;
+      const newY = y + (h - newH) * ry;
+      applyViewBox(newX, newY, newW, newH);
+    }
+
+    function initMapPanZoom() {
+      const wrap = document.getElementById('map-wrapper');
+      const svg = document.getElementById('japan-map-svg');
+      if (!wrap || !svg) return;
+
+      // マウスホイール・トラックパッドのスクロールで拡大・縮小
+      wrap.addEventListener('wheel', (e) => {
+        if (state.board.drawMode) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 0.88 : 1.14;
+        adjustMapZoom(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // マウスドラッグで地図を自由に移動
+      wrap.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || state.board.drawMode) return;
+        mapPanZoom.isDragging = true;
+        mapPanZoom.dragMoved = false;
+        mapPanZoom.startClientX = e.clientX;
+        mapPanZoom.startClientY = e.clientY;
+        mapPanZoom.startVb = { ...mapPanZoom.vb };
+        wrap.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!mapPanZoom.isDragging || !mapPanZoom.startVb) return;
+        const dx = e.clientX - mapPanZoom.startClientX;
+        const dy = e.clientY - mapPanZoom.startClientY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          mapPanZoom.dragMoved = true;
+        }
+        if (!mapPanZoom.dragMoved) return;
+
+        const rect = svg.getBoundingClientRect();
+        const scale = Math.max(mapPanZoom.startVb.w / Math.max(1, rect.width), mapPanZoom.startVb.h / Math.max(1, rect.height));
+        applyViewBox(
+          mapPanZoom.startVb.x - dx * scale,
+          mapPanZoom.startVb.y - dy * scale,
+          mapPanZoom.startVb.w,
+          mapPanZoom.startVb.h
+        );
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!mapPanZoom.isDragging) return;
+        mapPanZoom.isDragging = false;
+        wrap.style.cursor = '';
+        if (mapPanZoom.dragMoved) {
+          mapPanZoom.justDragged = true;
+          setTimeout(() => { mapPanZoom.justDragged = false; }, 60);
+        }
+      });
+
+      // タッチ操作（1本指で移動・2本指ピンチで拡大縮小）
+      wrap.addEventListener('touchstart', (e) => {
+        if (state.board.drawMode) return;
+        if (e.touches.length === 1) {
+          mapPanZoom.isDragging = true;
+          mapPanZoom.dragMoved = false;
+          mapPanZoom.startClientX = e.touches[0].clientX;
+          mapPanZoom.startClientY = e.touches[0].clientY;
+          mapPanZoom.startVb = { ...mapPanZoom.vb };
+          mapPanZoom.pinchDist = null;
+        } else if (e.touches.length === 2) {
+          mapPanZoom.isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          mapPanZoom.pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      wrap.addEventListener('touchmove', (e) => {
+        if (state.board.drawMode) return;
+        if (e.touches.length === 1 && mapPanZoom.isDragging && mapPanZoom.startVb) {
+          const dx = e.touches[0].clientX - mapPanZoom.startClientX;
+          const dy = e.touches[0].clientY - mapPanZoom.startClientY;
+          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+            mapPanZoom.dragMoved = true;
+            e.preventDefault();
+            const rect = svg.getBoundingClientRect();
+            const scale = Math.max(mapPanZoom.startVb.w / Math.max(1, rect.width), mapPanZoom.startVb.h / Math.max(1, rect.height));
+            applyViewBox(
+              mapPanZoom.startVb.x - dx * scale,
+              mapPanZoom.startVb.y - dy * scale,
+              mapPanZoom.startVb.w,
+              mapPanZoom.startVb.h
+            );
+          }
+        } else if (e.touches.length === 2 && mapPanZoom.pinchDist) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 10) {
+            const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+            const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            adjustMapZoom(mapPanZoom.pinchDist / dist, cx, cy);
+            mapPanZoom.pinchDist = dist;
+          }
+        }
+      }, { passive: false });
+
+      wrap.addEventListener('touchend', () => {
+        if (mapPanZoom.dragMoved) {
+          mapPanZoom.justDragged = true;
+          setTimeout(() => { mapPanZoom.justDragged = false; }, 80);
+        }
+        mapPanZoom.isDragging = false;
+        mapPanZoom.pinchDist = null;
+      });
     }
 
     function zoomToRegion(regionKey) {
       state.zoomRegion = regionKey;
-      const svg = document.getElementById('japan-map-svg');
-      if (svg && REGION_VIEWBOX[regionKey]) {
-        svg.setAttribute('viewBox', REGION_VIEWBOX[regionKey]);
+      if (REGION_VIEWBOX[regionKey]) {
+        applyViewBoxFromString(REGION_VIEWBOX[regionKey]);
       }
       document.querySelectorAll('.zoom-btn').forEach(btn => {
         const active = btn.getAttribute('data-region') === regionKey;
@@ -4280,6 +4482,7 @@
       updateWeakSummaryUI();
       updateTitleScreenStats();
       initDrawCanvas();
+      initMapPanZoom();
       switchMode('explore');
       await loadRealJapanMap();
       applyUrlParams();
