@@ -895,18 +895,21 @@
         </div>
       </div>
 
-      <!-- 自分が選んだ都道府県＆代表キャラクター大型プレート（常時表示・特大枠飛び出し版） -->
+      <!-- 自分が選んだ都道府県＆代表キャラクター大型プレート（本拠地＆そうび中 2キャラ並び・タップでサイズ切替！） -->
       <div id="battle-my-pref-widget" class="hidden relative overflow-visible game-panel mt-6 pt-3 pb-3.5 px-4 border-2 border-sky-400/80 shadow-[0_12px_32px_rgba(0,0,0,0.7)] flex flex-col items-center text-center gap-2">
         <!-- 背後の発光オーラ -->
-        <div class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-52 h-52 sm:w-60 sm:h-60 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(251,191,36,0.14)_45%,transparent_70%)]"></div>
-        <!-- 枠から飛び出す特大キャラクター立ち絵 -->
-        <div id="my-pref-char-icon" class="relative z-10 -mt-12 w-44 h-44 sm:w-52 sm:h-52 lg:w-56 lg:h-56 flex items-center justify-center text-8xl drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)] overflow-visible shrink-0 transition-transform duration-300 hover:scale-105">
-          🏯
+        <div id="my-pref-aura" class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.34)_0%,rgba(56,189,248,0.22)_45%,transparent_70%)] transition-all duration-300"></div>
+
+        <!-- キャラクター立ち絵エリア（1体 or 2体並び・クリックでメイン/サブのサイズ切替） -->
+        <div id="my-pref-chars-stage" class="relative z-10 w-full flex items-end justify-center gap-1 min-h-[170px] sm:min-h-[205px] overflow-visible">
+          <!-- JSで動的描画 -->
         </div>
-        <div class="relative z-10 w-full space-y-1.5 -mt-2">
+
+        <div class="relative z-10 w-full space-y-1.5 -mt-1">
           <div class="flex flex-wrap items-center justify-center gap-1.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-sky-500/35 border border-sky-300/70 text-sky-200 text-[11px] font-extrabold">🏠 自分の本拠地</span>
-            <span id="my-pref-region-tag" class="text-[11px] font-bold text-amber-200/90">関東地方</span>
+            <span id="my-pref-role-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/80 text-amber-200 text-[11px] font-extrabold">⚡ そうび中</span>
+            <span id="my-pref-region-tag" class="text-[11px] font-bold text-sky-200/90">関東地方</span>
+            <span id="my-pref-swap-hint" class="hidden text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-0.5 rounded-full">👆 タップで切替</span>
           </div>
           <div class="flex items-baseline justify-center gap-2 flex-wrap">
             <div id="my-pref-name" class="text-xl sm:text-2xl font-extrabold text-white leading-tight">千葉県</div>
@@ -916,7 +919,7 @@
             </div>
           </div>
           <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-xl bg-black/55 border border-amber-500/50 max-w-full">
-            <span class="text-[10px] font-extrabold text-amber-300 shrink-0">💥 本拠地技</span>
+            <span id="my-pref-skill-label" class="text-[10px] font-extrabold text-amber-300 shrink-0">💥 必殺技</span>
             <span id="my-pref-skill-mini" class="text-xs font-extrabold text-white truncate">日本地図の測量術</span>
           </div>
         </div>
@@ -1126,6 +1129,51 @@
     </div>
   </div>
 
+  <!-- ==================== 武将・必殺技 装備確認ポップアップ（枠からはみ出る特大立ち絵！） ==================== -->
+  <div id="battle-skill-confirm-modal" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-[60] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="relative max-w-2xl w-full mt-24 sm:mt-32 mb-4">
+      <!-- 背後の黄金オーラ -->
+      <div class="pointer-events-none absolute -top-36 sm:-top-44 left-1/2 -translate-x-1/2 w-[85vw] h-[85vw] max-w-[460px] max-h-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.46)_0%,rgba(244,63,94,0.2)_45%,transparent_72%)]"></div>
+
+      <!-- 本体カード（overflow-visibleでキャラが枠から大きく飛び出す！） -->
+      <div class="game-panel relative overflow-visible w-full px-5 sm:px-8 pb-6 pt-3 border-2 border-amber-400 shadow-[0_20px_60px_rgba(0,0,0,0.92)] space-y-4 text-center">
+        <!-- 枠から大きくはみ出す特大キャラクター立ち絵 -->
+        <div class="relative z-20 -mt-36 sm:-mt-48 flex justify-center pointer-events-none">
+          <div id="skill-confirm-char-img" class="w-[74vw] h-[74vw] max-w-[370px] max-h-[370px] sm:w-[430px] sm:h-[430px] sm:max-w-none sm:max-h-none flex items-center justify-center text-9xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.92)] overflow-visible">
+            🏯
+          </div>
+        </div>
+
+        <div class="relative z-10 -mt-4 space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/70 text-amber-200 text-xs font-extrabold">
+            <span>⚡</span> 必殺技・相棒武将をそうびする
+          </div>
+          <div id="skill-confirm-region" class="text-xs sm:text-sm font-bold text-sky-300">関東地方 ／ 県庁所在地：千葉</div>
+          <h3 id="skill-confirm-pref-name" class="text-3xl sm:text-4xl font-extrabold text-white tracking-wide drop-shadow">千葉県</h3>
+          <div class="text-base sm:text-lg font-extrabold text-amber-300">武将・偉人：<span id="skill-confirm-boss-name">伊能忠敬</span></div>
+        </div>
+
+        <div class="relative z-10 rounded-2xl p-3.5 bg-black/60 border border-amber-500/50 text-left space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-200">そうびする必殺技</span>
+            <span id="skill-confirm-type" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">⏳ 足止め</span>
+          </div>
+          <div id="skill-confirm-skill-name" class="text-base sm:text-lg font-extrabold text-white">🧭 日本地図の測量術</div>
+          <div id="skill-confirm-skill-desc" class="text-xs sm:text-sm text-slate-300">敵の攻撃ゲージを0にして7秒間動きを止める！</div>
+        </div>
+
+        <div class="relative z-10 flex gap-3 pt-1">
+          <button onclick="closeBattleSkillConfirmModal()" class="game-btn-3d px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 font-extrabold text-sm">
+            もどる
+          </button>
+          <button onclick="confirmEquipBattleSkill()" class="game-btn-3d flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-base border-2 border-amber-100 shadow-xl">
+            ⚡ この武将をそうびする！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 先生用：授業URL発行モーダル ==================== -->
   <div id="teacher-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
@@ -1211,7 +1259,7 @@
       </div>
 
       <!-- ==================== ポケモン風 × 戦国城下町 バトルステージ ==================== -->
-      <div id="battle-stage" class="wafu-stage relative w-full h-[270px] sm:h-[310px] overflow-hidden select-none">
+      <div id="battle-stage" class="wafu-stage relative w-full h-[290px] sm:h-[345px] overflow-hidden select-none">
         <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-85" viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice">
           <circle cx="625" cy="76" r="38" fill="#fef08a" opacity="0.88" />
           <circle cx="625" cy="76" r="54" fill="#fde047" opacity="0.18" />
@@ -1259,27 +1307,21 @@
           </div>
         </div>
 
-        <!-- 右上奥：敵ボス キャラクター表示（枠から大きく飛び出す立ち絵） -->
-        <div id="arena-enemy-sprite-wrap" class="absolute top-2 right-3 sm:top-2 sm:right-10 flex flex-col items-center z-10">
+        <!-- 右上奥：敵ボス キャラクター表示（丸枠なし・超大型立ち絵） -->
+        <div id="arena-enemy-sprite-wrap" class="absolute -top-1 right-1 sm:-top-2 sm:right-5 flex flex-col items-center z-10 pointer-events-none">
           <div id="arena-enemy-sprite" class="relative flex flex-col items-center animate-char-idle">
-            <div class="w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center relative overflow-visible">
-              <div class="absolute inset-3 rounded-full bg-gradient-to-b from-rose-900/75 to-slate-950/85 border-[3px] border-amber-400/90 shadow-[0_0_24px_rgba(244,63,94,0.55)]"></div>
-              <div id="arena-boss-icon" class="w-full h-full flex items-center justify-center text-6xl sm:text-7xl drop-shadow-[0_8px_12px_rgba(0,0,0,0.9)] relative z-10 overflow-visible">🔥</div>
-            </div>
+            <div id="arena-boss-icon" class="w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center text-7xl sm:text-8xl drop-shadow-[0_10px_18px_rgba(0,0,0,0.92)] relative z-10 overflow-visible">🔥</div>
           </div>
-          <div class="wafu-pedestal w-36 sm:w-44 h-7 -mt-4 rounded-full"></div>
+          <div class="wafu-pedestal w-40 sm:w-52 h-7 -mt-6 rounded-full"></div>
         </div>
 
-        <!-- 左下手前：自分の相棒武将（枠から大きく飛び出す立ち絵） -->
-        <div id="arena-player-sprite-wrap" class="absolute bottom-1 left-3 sm:bottom-2 sm:left-10 flex flex-col items-center z-10">
+        <!-- 左下手前：自分の相棒武将（丸枠なし・超大型立ち絵） -->
+        <div id="arena-player-sprite-wrap" class="absolute bottom-0 left-1 sm:bottom-0 sm:left-5 flex flex-col items-center z-10 pointer-events-none">
           <div id="arena-player-sprite" class="relative flex flex-col items-center animate-char-idle" style="animation-delay: -1.1s;">
-            <div class="w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center relative overflow-visible">
-              <div class="absolute inset-3 rounded-full bg-gradient-to-b from-sky-800/75 to-indigo-950/85 border-[3px] border-sky-300/90 shadow-[0_0_24px_rgba(56,189,248,0.5)]"></div>
-              <div id="arena-ally-icon" class="w-full h-full flex items-center justify-center text-6xl sm:text-7xl drop-shadow-[0_8px_12px_rgba(0,0,0,0.9)] relative z-10 overflow-visible">⚔️</div>
-            </div>
-            <span id="arena-ally-tag" class="-mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-sky-400/70 text-[10px] font-extrabold text-sky-200 shadow relative z-20">相棒：徳川家康</span>
+            <div id="arena-ally-icon" class="w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center text-7xl sm:text-8xl drop-shadow-[0_10px_18px_rgba(0,0,0,0.92)] relative z-10 overflow-visible">⚔️</div>
+            <span id="arena-ally-tag" class="-mt-4 px-3 py-0.5 rounded-full bg-slate-950/90 border border-sky-400/80 text-[11px] font-extrabold text-sky-200 shadow-lg relative z-20">相棒：徳川家康</span>
           </div>
-          <div class="wafu-pedestal w-40 sm:w-48 h-7 -mt-2 rounded-full"></div>
+          <div class="wafu-pedestal w-44 sm:w-56 h-7 -mt-2 rounded-full"></div>
         </div>
 
         <!-- 右下：自分（プレイヤー軍）ステータスプレート -->
@@ -1635,6 +1677,8 @@
       battle: {
         originPrefId: null,
         pendingStartPrefId: null,
+        pendingEquipPrefId: null,
+        widgetFocus: 'equipped',
         conquered: [],
         equippedSkillId: null,
         level: 1,
@@ -2551,11 +2595,11 @@
       saveData();
       updateWeakSummaryUI();
       renderMap();
-      showToast('にがて記録をリセットしました');
+      showToast('🔥 にがて記録をリセットしました');
     }
 
     // =========================================================================
-    // 8.5 陣取りタイピングバトル・エンジン（全705問・人口連動強さ対応）
+    // 8.5 陣取りタイピングバトル（領土判定・HUD初期化・割合メーター）
     // =========================================================================
     function getBattleNeighbors(prefId) {
       const p = PREFECTURES.find(item => item.id === prefId);
@@ -2569,65 +2613,24 @@
 
     function getBattleAttackableIds() {
       if (state.battle.conquered.length === 0) return [];
-      const attackable = new Set();
+      const set = new Set();
       state.battle.conquered.forEach(cid => {
         getBattleNeighbors(cid).forEach(nid => {
-          if (!state.battle.conquered.includes(nid)) {
-            attackable.add(nid);
-          }
+          if (!state.battle.conquered.includes(nid)) set.add(nid);
         });
       });
-      return Array.from(attackable);
+      return Array.from(set);
     }
 
-    function initBattlePanelUI() {
-      if (state.battle.conquered.length > 0 && !state.battle.originPrefId) {
-        state.battle.originPrefId = state.battle.conquered[0];
-      }
-      if (state.battle.conquered.length > 0 && !state.battle.equippedSkillId) {
-        state.battle.equippedSkillId = state.battle.conquered[0];
-      }
-
-      const count = state.battle.conquered.length;
-      document.getElementById('battle-conquest-badge').textContent = `${count} / 47 制圧`;
-      document.getElementById('battle-conquest-bar').style.width = `${Math.round((count / 47) * 100)}%`;
-
-      // 自軍の総兵力（合計人口）・攻撃力・最大HPを表示
-      const army = getPlayerArmyStats();
-      document.getElementById('army-total-pop').textContent = `${army.totalPop.toLocaleString()}万人`;
-      document.getElementById('army-atk-mult').textContent = `${army.atkMult.toFixed(2)}倍`;
-      document.getElementById('army-max-hp').textContent = `${army.maxHp}`;
-
-      // まだ自分の都道府県を選んでいない場合は初期選択バナーを表示
-      const selectBanner = document.getElementById('battle-select-banner');
-      if (selectBanner) {
-        selectBanner.classList.toggle('hidden', !(state.mode === 'battle' && count === 0));
-      }
-
-      const guideEl = document.getElementById('battle-guide-msg');
-      if (count === 0) {
-        guideEl.textContent = '🚩 まずは地図からスタートする「自分の都道府県」をタップして、代表人物をえらぼう！';
-      } else if (count >= 47) {
-        guideEl.textContent = '🏆 日本全国47都道府県を完全統一しました！おめでとう！！どの県とも再戦できるよ！';
-      } else {
-        guideEl.textContent = '領土を広げて「総兵力（人口）」を増やすと攻撃力＆HPがUP！まずは倒せそうな県から攻めよう！';
-      }
-
-      updateBattleLevelButtons();
-      updateBattleSkillUI();
-      updateBattleTargetPreview();
-      updateMyPrefWidget();
-      updateBattleRatioWidget();
-    }
-
-    // 右上端っこの算数プチ要素（もとになる数・比べられる数・割合）を更新
     function updateBattleRatioWidget() {
       const base = 47;
       const compared = state.battle.conquered.length;
       const ratio = compared / base;
-      const percentStr = compared === 0 ? '0' : (compared === base ? '100' : (ratio * 100).toFixed(1));
-      const wariStr = compared === 0 ? '0.0' : (compared === base ? '10' : (ratio * 10).toFixed(1));
-      const decimalStr = compared === 0 ? '0' : (compared === base ? '1' : ratio.toFixed(3));
+      const pct = ratio * 100;
+      const wari = ratio * 10;
+
+      const pctStr = compared === 0 ? '0' : (compared === base ? '100' : pct.toFixed(1));
+      const decStr = compared === 0 ? '0' : (compared === base ? '1' : ratio.toFixed(3));
 
       const baseEl = document.getElementById('ratio-base-val');
       const compEl = document.getElementById('ratio-compared-val');
@@ -2635,14 +2638,44 @@
       const wariEl = document.getElementById('ratio-wari-badge');
       const formulaEl = document.getElementById('ratio-formula-text');
 
-      if (baseEl) baseEl.textContent = `${base}`;
-      if (compEl) compEl.textContent = `${compared}`;
-      if (pctEl) pctEl.textContent = `${percentStr}%`;
-      if (wariEl) wariEl.textContent = compared === base ? '10割（達成!）' : `約 ${wariStr} 割`;
-      if (formulaEl) formulaEl.textContent = `${compared} ÷ ${base} ＝ ${decimalStr}（${percentStr}%）`;
+      if (baseEl) baseEl.textContent = String(base);
+      if (compEl) compEl.textContent = String(compared);
+      if (pctEl) pctEl.textContent = `${pctStr}%`;
+      if (wariEl) wariEl.textContent = `約 ${wari.toFixed(1)} 割`;
+      if (formulaEl) formulaEl.textContent = `${compared} ÷ ${base} ＝ ${decStr}（${pctStr}%）`;
     }
 
-    // 左上HUD内に常時表示する「自分が選んだ都道府県＆キャラクター」ウィジェット更新
+    function initBattlePanelUI() {
+      const count = state.battle.conquered.length;
+      const army = getPlayerArmyStats();
+      const selectBanner = document.getElementById('battle-select-banner');
+      if (selectBanner) {
+        selectBanner.classList.toggle('hidden', count > 0 || state.mode !== 'battle');
+      }
+
+      document.getElementById('battle-conquest-badge').textContent = `${count} / 47 制圧`;
+      document.getElementById('battle-conquest-bar').style.width = `${Math.round((count / 47) * 100)}%`;
+      document.getElementById('army-total-pop').textContent = `${army.totalPop.toLocaleString()}万人`;
+      document.getElementById('army-atk-mult').textContent = `${army.atkMult.toFixed(2)}倍`;
+      document.getElementById('army-max-hp').textContent = String(army.maxHp);
+
+      const guideEl = document.getElementById('battle-guide-msg');
+      if (count === 0) {
+        guideEl.textContent = 'まずは地図からスタートする「自分の都道府県」をタップしよう！';
+      } else if (count >= 47) {
+        guideEl.textContent = '👑 日本全国 完全統一おめでとう！どの県とも自由に再戦できるよ！';
+      } else {
+        guideEl.textContent = '領土を広げて「総兵力（人口）」を増やすと攻撃力＆HPがUP！まずは倒せそうな県から攻めよう！';
+      }
+
+      updateBattleRatioWidget();
+      updateMyPrefWidget();
+      updateBattleSkillUI();
+      updateBattleLevelButtons();
+      updateBattleTargetPreview();
+    }
+
+    // 左上HUD内に常時表示する「本拠地＆そうび中キャラクター」ウィジェット更新（2キャラ並び・タップでサイズ切替）
     function updateMyPrefWidget() {
       const widget = document.getElementById('battle-my-pref-widget');
       if (!widget) return;
@@ -2653,19 +2686,110 @@
         return;
       }
 
-      const p = PREFECTURES.find(item => item.id === originId);
-      const bd = BATTLE_DATA[originId];
-      if (!p || !bd) {
+      const eqId = (state.battle.equippedSkillId && state.battle.conquered.includes(state.battle.equippedSkillId))
+        ? state.battle.equippedSkillId
+        : originId;
+
+      const isSame = originId === eqId;
+      if (isSame) state.battle.widgetFocus = 'equipped';
+
+      const focusMode = state.battle.widgetFocus === 'origin' ? 'origin' : 'equipped';
+      const mainId = focusMode === 'origin' ? originId : eqId;
+      const mainP = PREFECTURES.find(item => item.id === mainId);
+      const mainBd = BATTLE_DATA[mainId];
+      if (!mainP || !mainBd) {
         widget.classList.add('hidden');
         return;
       }
 
       widget.classList.remove('hidden');
-      renderCharVisual(document.getElementById('my-pref-char-icon'), originId, bd.bossIcon, 'w-full h-full object-contain scale-110');
-      document.getElementById('my-pref-region-tag').textContent = REGION_NAMES[p.region] || '';
-      document.getElementById('my-pref-name').textContent = p.name;
-      document.getElementById('my-pref-char-name').textContent = bd.boss;
-      document.getElementById('my-pref-skill-mini').textContent = bd.skillName;
+
+      const stage = document.getElementById('my-pref-chars-stage');
+      stage.innerHTML = '';
+
+      if (isSame) {
+        // 初期キャラと装備キャラが同じ場合は1体を特大表示
+        const wrap = document.createElement('div');
+        wrap.className = 'relative -mt-12 w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center text-8xl drop-shadow-[0_12px_20px_rgba(0,0,0,0.88)] overflow-visible transition-transform duration-300 hover:scale-105';
+        renderCharVisual(wrap, originId, mainBd.bossIcon, 'w-full h-full object-contain scale-110');
+        stage.appendChild(wrap);
+      } else {
+        // 初期キャラ（本拠地）と装備キャラを並べて表示！フォーカス中を大きく、もう一方を小さくし、押すとサイズごと切り替わる
+        const eqBd = BATTLE_DATA[eqId];
+        const origBd = BATTLE_DATA[originId];
+
+        const makeCharSlot = (prefId, bd, slotRole, isBig) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = isBig ? 'タップでもう一方のキャラを大きく表示' : 'タップでこのキャラを大きく表示';
+          btn.onclick = () => toggleMyPrefWidgetFocus(slotRole);
+          btn.className = `relative flex flex-col items-center justify-end overflow-visible transition-all duration-300 focus:outline-none ${
+            isBig
+              ? 'z-20 -mt-12 scale-100 cursor-pointer hover:scale-105'
+              : 'z-10 -mt-2 opacity-90 hover:opacity-100 hover:scale-110 cursor-pointer'
+          }`;
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = isBig
+            ? 'w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center text-7xl drop-shadow-[0_12px_20px_rgba(0,0,0,0.9)] overflow-visible transition-all duration-300'
+            : 'w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-5xl drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)] overflow-visible transition-all duration-300';
+          renderCharVisual(imgWrap, prefId, bd.bossIcon, 'w-full h-full object-contain scale-110');
+
+          const miniTag = document.createElement('span');
+          miniTag.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold border shadow transition-all -mt-2 ${
+            slotRole === 'equipped'
+              ? (isBig ? 'bg-amber-400 text-slate-950 border-amber-100' : 'bg-amber-950/90 text-amber-200 border-amber-400/70')
+              : (isBig ? 'bg-sky-400 text-slate-950 border-sky-100' : 'bg-sky-950/90 text-sky-200 border-sky-400/70')
+          }`;
+          miniTag.textContent = slotRole === 'equipped' ? '⚡ そうび中' : '🏠 本拠地';
+
+          btn.appendChild(imgWrap);
+          btn.appendChild(miniTag);
+          return btn;
+        };
+
+        // 左に本拠地キャラ、右にそうび中キャラを並べて配置
+        stage.appendChild(makeCharSlot(originId, origBd, 'origin', focusMode === 'origin'));
+        stage.appendChild(makeCharSlot(eqId, eqBd, 'equipped', focusMode === 'equipped'));
+      }
+
+      // 下部のラベル・県名・代表名・必殺技をフォーカス中キャラに同期
+      const roleBadge = document.getElementById('my-pref-role-badge');
+      const swapHint = document.getElementById('my-pref-swap-hint');
+      const skillLabel = document.getElementById('my-pref-skill-label');
+
+      if (isSame) {
+        roleBadge.textContent = '🏠 本拠地 ＆ ⚡ そうび中';
+        roleBadge.className = 'px-2.5 py-0.5 rounded-full bg-sky-500/35 border border-sky-300/70 text-sky-200 text-[11px] font-extrabold';
+        swapHint.classList.add('hidden');
+        skillLabel.textContent = '💥 必殺技';
+      } else if (focusMode === 'equipped') {
+        roleBadge.textContent = '⚡ そうび中の相棒';
+        roleBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/80 text-amber-200 text-[11px] font-extrabold';
+        swapHint.classList.remove('hidden');
+        skillLabel.textContent = '💥 そうび技';
+      } else {
+        roleBadge.textContent = '🏠 自分の本拠地';
+        roleBadge.className = 'px-2.5 py-0.5 rounded-full bg-sky-500/35 border border-sky-300/70 text-sky-200 text-[11px] font-extrabold';
+        swapHint.classList.remove('hidden');
+        skillLabel.textContent = '💥 本拠地技';
+      }
+
+      document.getElementById('my-pref-region-tag').textContent = REGION_NAMES[mainP.region] || '';
+      document.getElementById('my-pref-name').textContent = mainP.name;
+      document.getElementById('my-pref-char-name').textContent = mainBd.boss;
+      document.getElementById('my-pref-skill-mini').textContent = mainBd.skillName;
+    }
+
+    // 左側キャラを押したときにメイン（大）とサブ（小）を切り替える
+    function toggleMyPrefWidgetFocus(clickedRole) {
+      playSound('click');
+      if (clickedRole && clickedRole !== state.battle.widgetFocus) {
+        state.battle.widgetFocus = clickedRole;
+      } else {
+        state.battle.widgetFocus = state.battle.widgetFocus === 'equipped' ? 'origin' : 'equipped';
+      }
+      updateMyPrefWidget();
     }
 
     // 自分の都道府県 選択確認ポップアップを開く
@@ -2954,8 +3078,7 @@
               : 'bg-gradient-to-b from-slate-800/95 to-slate-950 border-slate-600 hover:border-amber-400 hover:-translate-y-1'
           }`;
           card.onclick = () => {
-            equipBattleSkill(p.id);
-            closeBattleSkillModal();
+            openBattleSkillConfirmModal(p.id);
           };
 
           card.innerHTML = `
@@ -3000,14 +3123,55 @@
       });
     }
 
+    // 武将・必殺技の装備確認ポップアップを開く（枠からはみ出る特大立ち絵）
+    function openBattleSkillConfirmModal(prefId) {
+      const p = PREFECTURES.find(item => item.id === prefId);
+      const bd = BATTLE_DATA[prefId];
+      if (!p || !bd) return;
+
+      playSound('click');
+      state.battle.pendingEquipPrefId = prefId;
+
+      const tInfo = SKILL_TYPE_INFO[bd.skillType];
+      renderCharVisual(document.getElementById('skill-confirm-char-img'), prefId, bd.bossIcon, 'w-full h-full object-contain scale-115');
+      document.getElementById('skill-confirm-region').textContent = `${REGION_NAMES[p.region]} ／ 県庁所在地：${p.capital} ／ 人口 約${p.pop}万人`;
+      document.getElementById('skill-confirm-pref-name').textContent = p.name;
+      document.getElementById('skill-confirm-boss-name').textContent = bd.boss;
+      const typeEl = document.getElementById('skill-confirm-type');
+      typeEl.textContent = tInfo.label;
+      typeEl.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${tInfo.badgeClass}`;
+      document.getElementById('skill-confirm-skill-name').textContent = `${bd.bossIcon} ${bd.skillName}`;
+      document.getElementById('skill-confirm-skill-desc').textContent = tInfo.desc;
+
+      document.getElementById('battle-skill-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeBattleSkillConfirmModal() {
+      playSound('click');
+      state.battle.pendingEquipPrefId = null;
+      document.getElementById('battle-skill-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmEquipBattleSkill() {
+      const prefId = state.battle.pendingEquipPrefId;
+      if (!prefId) return;
+      state.battle.pendingEquipPrefId = null;
+      state.battle.widgetFocus = 'equipped';
+      document.getElementById('battle-skill-confirm-modal').classList.add('hidden');
+      document.getElementById('battle-skill-modal').classList.add('hidden');
+      equipBattleSkill(prefId);
+    }
+
     function equipBattleSkill(prefId) {
       if (!prefId) return;
       state.battle.equippedSkillId = prefId;
+      state.battle.widgetFocus = 'equipped';
       saveData();
-      playSound('click');
+      playSound('fanfare');
       updateBattleSkillUI();
+      updateMyPrefWidget();
       const bd = BATTLE_DATA[prefId];
-      if (bd) showToast(`💥 必殺技を「${bd.skillName}」に付け替えました！`);
+      if (bd) showToast(`💥 相棒を「${bd.boss}（${bd.skillName}）」にそうびしました！`);
     }
 
     function resetBattleProgress() {
@@ -3418,11 +3582,11 @@
       document.getElementById('arena-pref-title').textContent = `${p.name} の戦い`;
       document.getElementById('arena-boss-name').textContent = bd.boss;
       document.getElementById('arena-boss-pop').textContent = `👥 人口 約${bossStats.pop}万人　${bossStats.stars}`;
-      renderCharVisual(document.getElementById('arena-boss-icon'), targetId, bd.bossIcon, 'w-full h-full object-contain scale-115');
+      renderCharVisual(document.getElementById('arena-boss-icon'), targetId, bd.bossIcon, 'w-full h-full object-contain scale-110');
 
       const eqId = state.battle.equippedSkillId || state.battle.originPrefId || state.battle.conquered[0];
       const eqData = BATTLE_DATA[eqId] || bd;
-      renderCharVisual(document.getElementById('arena-ally-icon'), eqId, eqData.bossIcon, 'w-full h-full object-contain scale-115');
+      renderCharVisual(document.getElementById('arena-ally-icon'), eqId, eqData.bossIcon, 'w-full h-full object-contain scale-110');
       document.getElementById('arena-ally-tag').textContent = `相棒：${eqData.boss}`;
       document.getElementById('arena-skill-label').textContent = `💥 ${eqData.skillName}`;
       document.getElementById('arena-player-power').textContent = `👥 総兵力 ${army.totalPop.toLocaleString()}万人　⚔️ 攻撃 ${army.atkMult.toFixed(2)}倍`;
