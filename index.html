@@ -176,8 +176,8 @@
 
       <!-- 右側ツールボタン（漢字切替・音声・先生用URL） -->
       <div class="flex items-center gap-1.5">
-        <button onclick="cycleTextMode()" id="btn-text-mode" title="文字の表示を切り替え" class="game-btn-3d px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 text-xs font-extrabold transition">
-          ふりがな付
+        <button onclick="cycleTextMode()" id="btn-text-mode" title="漢字とひらがなを切り替え" class="game-btn-3d px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 text-xs font-extrabold transition">
+          漢字
         </button>
         <button onclick="toggleSound()" id="btn-sound" title="効果音・BGMのON/OFF" class="game-btn-3d px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-sm transition" aria-label="効果音の切り替え">
           🔇
@@ -212,7 +212,7 @@
         <div class="game-floating-pill px-1.5 py-1 rounded-2xl flex items-center gap-1" title="ホイールやドラッグでも地図を微調整できます">
           <button onclick="adjustMapZoom(0.8)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="拡大（スクロール上）">＋</button>
           <button onclick="adjustMapZoom(1.25)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="縮小（スクロール下）">－</button>
-          <button onclick="zoomToRegion('all')" class="px-2.5 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap" title="全国表示（初期位置）に戻す">ナチュラル</button>
+          <button onclick="zoomToRegion('all')" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="全国表示（元のサイズ）に戻す">🗾</button>
         </div>
 
         <!-- 電子黒板モード専用ツールバー -->
@@ -674,12 +674,12 @@
               <span id="ratio-summary-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold">
                 0%（約 0.0 割）
               </span>
-              <span id="ratio-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200">▼</span>
+              <span id="ratio-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
             </span>
           </button>
 
           <!-- トグルで開閉する詳細エリア -->
-          <div id="battle-ratio-body" class="hidden space-y-1.5 pt-1 border-t border-slate-700/80">
+          <div id="battle-ratio-body" class="space-y-1.5 pt-1 border-t border-slate-700/80">
             <div class="grid grid-cols-3 gap-1.5 text-center">
               <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-slate-600/80">
                 <div class="text-[9px] font-bold text-slate-300 leading-tight">もとになる数</div>
@@ -952,9 +952,8 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1">文字の表示レベル</label>
           <select id="url-gen-text" onchange="updateGeneratedURL()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
-            <option value="furigana">ふりがな付き（小4おすすめ）</option>
-            <option value="hiragana">すべてひらがな</option>
-            <option value="kanji">漢字のみ</option>
+            <option value="kanji">漢字</option>
+            <option value="hiragana">ひらがな</option>
           </select>
         </div>
       </div>
@@ -1168,7 +1167,7 @@
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
-  <script src="main.js"></script>
-  <script src="battle.js"></script>
+  <script src="main.js?v=2"></script>
+  <script src="battle.js?v=2"></script>
 </body>
 </html>

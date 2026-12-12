@@ -129,7 +129,7 @@ let mapLoaded = false;
 
 let state = {
   mode: 'explore',
-  textMode: 'furigana',
+  textMode: 'kanji',
   soundOn: false,
   selectedPrefId: null,
   homePrefId: null,
@@ -345,17 +345,15 @@ async function toggleSound() {
 // 4. 文字表示レベル切替
 // =========================================================================
 function cycleTextMode() {
-  const modes = ['furigana', 'hiragana', 'kanji'];
-  const labels = { furigana: 'ふりがな付', hiragana: 'ひらがな', kanji: '漢字のみ' };
-  const nextIdx = (modes.indexOf(state.textMode) + 1) % modes.length;
-  state.textMode = modes[nextIdx];
-  document.getElementById('btn-text-mode').textContent = labels[state.textMode];
+  state.textMode = state.textMode === 'kanji' ? 'hiragana' : 'kanji';
+  const label = state.textMode === 'kanji' ? '漢字' : 'ひらがな';
+  document.getElementById('btn-text-mode').textContent = label;
 
   playSound('click');
   renderMap();
   if (state.selectedPrefId) showPrefDetail(state.selectedPrefId);
   if (state.quiz.active) updateQuizQuestionUI();
-  showToast(`文字表示を「${labels[state.textMode]}」に切り替えました`);
+  showToast(`文字表示を「${label}」に切り替えました`);
 }
 
 function formatPrefName(pref, isShort = false) {
@@ -365,10 +363,7 @@ function formatPrefName(pref, isShort = false) {
     }
     return pref.kana;
   }
-  if (state.textMode === 'kanji') {
-    return isShort ? pref.short : pref.name;
-  }
-  return isShort ? pref.short : `${pref.name}（${pref.kana}）`;
+  return isShort ? pref.short : pref.name;
 }
 
 // =========================================================================
@@ -1611,10 +1606,9 @@ function applyUrlParams() {
   const scope = params.get('scope');
   const text = params.get('text');
 
-  if (text && ['furigana', 'hiragana', 'kanji'].includes(text)) {
-    state.textMode = text;
-    const labels = { furigana: 'ふりがな付', hiragana: 'ひらがな', kanji: '漢字のみ' };
-    document.getElementById('btn-text-mode').textContent = labels[text];
+  if (text && ['hiragana', 'kanji', 'furigana'].includes(text)) {
+    state.textMode = text === 'hiragana' ? 'hiragana' : 'kanji';
+    document.getElementById('btn-text-mode').textContent = state.textMode === 'kanji' ? '漢字' : 'ひらがな';
   }
 
   if (mode && ['explore', 'quiz', 'battle', 'board', 'blank'].includes(mode)) {
