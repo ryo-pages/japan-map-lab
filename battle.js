@@ -151,15 +151,19 @@ function getBattleAttackableIds() {
   return Array.from(set);
 }
 
-function toggleBattleRatioPanel() {
+function toggleBattleSection(bodyId, arrowId) {
   playSound('click');
-  const body = document.getElementById('battle-ratio-body');
-  const arrow = document.getElementById('ratio-toggle-arrow');
+  const body = document.getElementById(bodyId);
+  const arrow = document.getElementById(arrowId);
   if (!body) return;
   const isHidden = body.classList.toggle('hidden');
   if (arrow) {
     arrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
   }
+}
+
+function toggleBattleRatioPanel() {
+  toggleBattleSection('battle-ratio-body', 'ratio-toggle-arrow');
 }
 
 function updateBattleRatioWidget() {
