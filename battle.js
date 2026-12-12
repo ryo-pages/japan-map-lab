@@ -1096,6 +1096,9 @@ function triggerArenaAnim(elId, animClass) {
 }
 
 function startBattleMatch() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
   const targetId = state.battle.selectedTargetId;
   if (!targetId) return;
   const p = PREFECTURES.find(item => item.id === targetId);
@@ -1486,6 +1489,20 @@ function closeBattleArena(refreshMap = true) {
 
 // キーボード＆モバイル入力リスナー
 document.addEventListener('keydown', (e) => {
+  const arenaModal = document.getElementById('battle-arena-modal');
+  const resOverlay = document.getElementById('arena-result-overlay');
+  const isResultVisible = arenaModal && !arenaModal.classList.contains('hidden') &&
+                          resOverlay && !resOverlay.classList.contains('hidden');
+
+  // 勝敗結果画面が表示されているときにSpaceを押したら「次に進む（地図にもどる）」と同じ動きにする
+  if (isResultVisible) {
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      closeBattleArena(true);
+    }
+    return;
+  }
+
   if (!state.battle.inArena) return;
   if (e.code === 'Space' || e.key === ' ') {
     e.preventDefault();
