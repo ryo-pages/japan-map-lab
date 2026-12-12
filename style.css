@@ -1,0 +1,274 @@
+body {
+  font-family: 'M PLUS Rounded 1c', 'BIZ UDPGothic', sans-serif;
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 38%),
+    radial-gradient(circle at 82% 85%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 16px);
+  color: #1e293b;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ==================== ゲーム機風UIパーツ ==================== */
+.game-hud-bar {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 15, 30, 0.98) 100%);
+  border-bottom: 2px solid rgba(212, 175, 55, 0.75);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.game-panel {
+  background: linear-gradient(180deg, rgba(22, 27, 46, 0.9) 0%, rgba(13, 18, 33, 0.94) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.2);
+  border-radius: 1.15rem;
+  color: #f1f5f9;
+}
+
+.game-floating-pill {
+  background: rgba(13, 18, 33, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.game-hud-glow {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.28);
+}
+
+@keyframes pulseBorderGold {
+  0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(245, 158, 11, 0.35); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 28px rgba(251, 191, 36, 0.65); }
+}
+.animate-gold-aura {
+  animation: pulseBorderGold 2.2s ease-in-out infinite;
+}
+
+.game-btn-3d {
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+}
+.game-btn-3d:hover {
+  filter: brightness(1.06);
+}
+.game-btn-3d:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* ==================== タイトル画面（初期画面） ==================== */
+.title-bg {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 15% 80%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+    linear-gradient(160deg, #0b1120 0%, #1e1b4b 45%, #31102f 85%, #170d1e 100%);
+}
+.title-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.38), 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+.title-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.38), 0 20px 34px rgba(0, 0, 0, 0.45);
+}
+.title-card:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+}
+.title-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.title-card:hover::after {
+  left: 140%;
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-float-slow {
+  animation: floatSlow 3.2s ease-in-out infinite;
+}
+
+/* 地図SVGのインタラクション */
+.pref-group {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.pref-group:hover .pref-shape {
+  filter: brightness(0.92);
+}
+.pref-shape {
+  transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+  vector-effect: non-scaling-stroke;
+}
+.pref-label {
+  pointer-events: none;
+  font-family: 'BIZ UDPGothic', sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.pref-label-dark {
+  stroke: rgba(15, 23, 42, 0.75);
+}
+.pref-icon {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* クイズ正解・不正解アニメーション */
+@keyframes popCorrect {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.25) drop-shadow(0 0 6px #10b981); }
+  100% { filter: brightness(1); }
+}
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.animate-correct {
+  animation: popCorrect 0.45s ease;
+}
+.animate-wrong {
+  animation: shakeWrong 0.3s ease;
+}
+
+/* トースト通知 */
+.toast-enter {
+  animation: slideUp 0.25s ease forwards;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 電子黒板用描画キャンバス */
+#draw-canvas {
+  touch-action: none;
+}
+
+/* 陣取りバトル用アニメーション */
+@keyframes attackablePulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.14) drop-shadow(0 0 4px #f59e0b); }
+}
+.pref-attackable .pref-shape {
+  animation: attackablePulse 1.6s ease-in-out infinite;
+}
+@keyframes battleHit {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) scale(0.98); }
+  40% { transform: translateX(8px) scale(1.02); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.animate-battle-hit {
+  animation: battleHit 0.32s ease;
+}
+@keyframes specialFlash {
+  0% { opacity: 0; transform: scale(0.7); }
+  25% { opacity: 1; transform: scale(1.06); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+.animate-special-cutin {
+  animation: specialFlash 1.25s ease forwards;
+}
+
+/* ==================== 和風・戦国ポケモン風バトルUI ==================== */
+.wafu-stage {
+  background:
+    radial-gradient(circle at 78% 24%, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0) 34%),
+    linear-gradient(180deg, #171329 0%, #3b1c36 46%, #7c2d2d 74%, #291822 75%, #19121e 100%);
+}
+.wafu-plate {
+  background: linear-gradient(180deg, rgba(24, 21, 36, 0.94) 0%, rgba(14, 12, 22, 0.96) 100%);
+  border: 2px solid #d4af37;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(254, 240, 138, 0.25);
+}
+.wafu-scroll {
+  background: linear-gradient(180deg, #fdf8ec 0%, #f5ebd1 100%);
+  border: 3px solid #92400e;
+  box-shadow: inset 0 0 0 2px #d97706, 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.wafu-pedestal {
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.45) 0%, rgba(15, 23, 42, 0.85) 68%, transparent 72%);
+}
+@keyframes charIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.animate-char-idle {
+  animation: charIdle 2.4s ease-in-out infinite;
+}
+@keyframes charLungePlayer {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(34px, -18px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.animate-lunge-player {
+  animation: charLungePlayer 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes charLungeEnemy {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(-34px, 18px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.animate-lunge-enemy {
+  animation: charLungeEnemy 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes arenaShakeHard {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-9px, 5px); }
+  30% { transform: translate(9px, -6px); }
+  45% { transform: translate(-7px, -4px); }
+  60% { transform: translate(7px, 5px); }
+  75% { transform: translate(-4px, 2px); }
+}
+.animate-arena-shake {
+  animation: arenaShakeHard 0.36s ease;
+}
+@keyframes floatDamage {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -14px) scale(1.2); }
+  75% { opacity: 1; transform: translate(-50%, -32px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+}
+.battle-dmg-popup {
+  position: absolute;
+  pointer-events: none;
+  font-weight: 900;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.7);
+  animation: floatDamage 0.95s ease-out forwards;
+  z-index: 25;
+  white-space: nowrap;
+}
+
+/* カスタムスクロールバー */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.45);
+  border-radius: 9999px;
+}
