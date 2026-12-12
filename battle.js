@@ -82,28 +82,36 @@ function getPlayerArmyStats() {
   return { totalPop, atkMult, maxHp, spBonus };
 }
 
-// 人口と制圧数（警戒レベル Lv.1〜Lv.10）に応じて敵ボスの体力・攻撃力・強さランクを計算
+// 敵の強さ（難易度）設定
+const BATTLE_DIFFICULTY = {
+  easy:   { label: '🌱 やさしい', hint: 'ローマ字に慣れたい子向け', hpMult: 0.7,  atkMult: 0.5,  speedMult: 0.6 },
+  normal: { label: '🔥 ふつう',   hint: '小学生おすすめ',           hpMult: 0.9,  atkMult: 0.75, speedMult: 0.8 },
+  hard:   { label: '💀 げきむず', hint: 'タイピング達人・大人向け', hpMult: 1.0,  atkMult: 1.0,  speedMult: 1.0 }
+};
+
+function getBattleDifficultyConfig() {
+  return BATTLE_DIFFICULTY[state.battle.difficulty] || BATTLE_DIFFICULTY.normal;
+}
+
+// 人口と制圧数（警戒レベル Lv.1〜Lv.10）と難易度に応じて敵ボスの体力・攻撃力・強さランクを計算
 function getBattleBossStats(prefId, level = 1) {
   const p = PREFECTURES.find(item => item.id === prefId);
   const pop = p ? p.pop : 100;
   const lvMult = level === 1 ? 1.0 : (level === 2 ? 1.2 : 1.4);
+  const diff = getBattleDifficultyConfig();
 
   // スタート時（1〜5県制圧）を警戒Lv.1とし、5県制圧ごとに1段階アップ（46県制圧で最大Lv.10）
   const conqCount = Math.max(0, state.battle.conquered.length - 1);
   const alertLevel = Math.min(10, Math.floor(conqCount / 5) + 1);
   const alertHpMult = 1 + (alertLevel - 1) * 0.08;
-  // 相手の攻撃力を大幅強化（警戒レベルが上がるごとに大きくパワーアップ！）
   const alertAtkMult = 1 + (alertLevel - 1) * 0.22;
 
-  // 全都道府県の基礎HPを大幅に引き上げ、地方県でもじっくり長く遊べるように調整
   const baseHp = 320 + pop * 0.95;
-  const maxHp = Math.round((baseHp * lvMult * alertHpMult) / 10) * 10;
+  const maxHp = Math.max(100, Math.round((baseHp * lvMult * alertHpMult * diff.hpMult) / 10) * 10);
 
-  // 敵の攻撃力（基礎攻撃力＋人口補正×警戒レベル倍率でしっかり手ごわく！）
   const baseAtk = 26 + Math.sqrt(pop) * 1.45;
-  const atkDmg = Math.round(baseAtk * alertAtkMult);
+  const atkDmg = Math.max(8, Math.round(baseAtk * alertAtkMult * diff.atkMult));
 
-  // 強さランク（★1〜★5）
   let rank = 1;
   if (pop >= 900) rank = 5;
   else if (pop >= 500) rank = 4;
@@ -200,6 +208,7 @@ function initBattlePanelUI() {
   updateBattleRatioWidget();
   updateMyPrefWidget();
   updateBattleSkillUI();
+  updateBattleDifficultyButtons();
   updateBattleLevelButtons();
   updateBattleTargetPreview();
 }
@@ -430,6 +439,38 @@ function updateBattleTargetPreview() {
     dangerEl.textContent = '✨ 勝機あり！自軍の兵力なら十分に戦えるぞ！';
     dangerEl.className = 'text-xs font-extrabold px-3 py-1.5 rounded-xl border text-center bg-emerald-950/90 border-emerald-400 text-emerald-200';
   }
+}
+
+function setBattleDifficulty(diffKey) {
+  if (!BATTLE_DIFFICULTY[diffKey]) return;
+  state.battle.difficulty = diffKey;
+  saveData();
+  playSound('click');
+  updateBattleDifficultyButtons();
+  updateBattleTargetPreview();
+  showToast(`🛡️ 敵の強さを「${BATTLE_DIFFICULTY[diffKey].label}」に変更しました！`);
+}
+
+function updateBattleDifficultyButtons() {
+  const cur = state.battle.difficulty || 'normal';
+  const cfg = getBattleDifficultyConfig();
+  const hintEl = document.getElementById('battle-diff-hint');
+  if (hintEl) hintEl.textContent = cfg.hint;
+
+  const styles = {
+    easy:   'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-200 text-slate-950 shadow-lg',
+    normal: 'bg-gradient-to-b from-amber-400 to-amber-500 border-amber-200 text-slate-950 shadow-lg',
+    hard:   'bg-gradient-to-b from-rose-500 to-red-600 border-rose-200 text-white shadow-lg'
+  };
+
+  ['easy', 'normal', 'hard'].forEach(key => {
+    const btn = document.getElementById(`btn-bdiff-${key}`);
+    if (!btn) return;
+    const active = cur === key;
+    btn.className = `bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition ${
+      active ? styles[key] : 'bg-slate-800/85 border-slate-600 text-slate-200 hover:bg-slate-700'
+    }`;
+  });
 }
 
 function setBattleLevel(lv, inArena = false) {
@@ -752,18 +793,18 @@ function buildBattlePrompts(prefId, level) {
   const prompts = [];
 
   if (level === 1) {
-    prompts.push({ display: p.name, kana: p.kana });
-    prompts.push({ display: capFullKanji, kana: capFullKana });
-    prompts.push({ display: bd.s1[0], kana: bd.s1[1] });
-    prompts.push({ display: bd.s2[0], kana: bd.s2[1] });
-    prompts.push({ display: bd.s3[0], kana: bd.s3[1] });
-    prompts.push({ display: bd.boss, kana: bd.bossKana });
-    prompts.push({ display: regKanji, kana: regKana });
-    prompts.push({ display: `${p.capital}（県庁所在地）`, kana: bd.capKana });
-    prompts.push({ display: `${p.short}（略称）`, kana: p.id === 'hokkaido' ? 'ほっかいどう' : p.kana.replace(/(けん|ふ|と)$/, '') });
-    prompts.push({ display: `人口 約${p.pop}万人`, kana: `${popKana}まんにん` });
+    prompts.push({ display: p.name, kana: p.kana, tag: '📍 都道府県名' });
+    prompts.push({ display: capFullKanji, kana: capFullKana, tag: `🏢 ${officeKanji}` });
+    prompts.push({ display: bd.s1[0], kana: bd.s1[1], tag: '✨ 名物・特産' });
+    prompts.push({ display: bd.s2[0], kana: bd.s2[1], tag: '✨ 名物・名所' });
+    prompts.push({ display: bd.s3[0], kana: bd.s3[1], tag: '✨ 名物・名所' });
+    prompts.push({ display: bd.boss, kana: bd.bossKana, tag: '🏯 ゆかりの人物' });
+    prompts.push({ display: regKanji, kana: regKana, tag: '🗺️ 地方' });
+    prompts.push({ display: p.capital, kana: bd.capKana, tag: `🏢 ${officeKanji}（市なし）` });
+    prompts.push({ display: p.short, kana: p.id === 'hokkaido' ? 'ほっかいどう' : p.kana.replace(/(けん|ふ|と)$/, ''), tag: '🏷️ 略称' });
+    prompts.push({ display: `${p.pop}万人`, kana: `${popKana}まんにん`, tag: '👥 人口（およそ）' });
     neighborPrefs.forEach(np => {
-      prompts.push({ display: `おとなり：${np.name}`, kana: np.kana });
+      prompts.push({ display: np.name, kana: np.kana, tag: '🧭 おとなりの県' });
     });
   } else if (level === 2) {
     prompts.push({ display: `${officeKanji}は${capFullKanji}だ`, kana: `${officeKana}は${capFullKana}だ` });
@@ -1108,7 +1149,8 @@ function startBattleMatch() {
       updateArenaHUD();
       return;
     }
-    const speed = state.battle.level === 1 ? 1.15 : (state.battle.level === 2 ? 0.95 : 0.8);
+    const baseSpeed = state.battle.level === 1 ? 1.15 : (state.battle.level === 2 ? 0.95 : 0.8);
+    const speed = baseSpeed * getBattleDifficultyConfig().speedMult;
     state.battle.enemyAtkGauge += speed;
     if (state.battle.enemyAtkGauge >= 100) {
       state.battle.enemyAtkGauge = 0;
@@ -1146,6 +1188,15 @@ function nextBattlePrompt() {
 function renderBattleTypingUI() {
   const pr = state.battle.currentPrompt;
   if (!pr) return;
+  const tagEl = document.getElementById('arena-word-tag');
+  if (tagEl) {
+    if (pr.tag) {
+      tagEl.textContent = pr.tag;
+      tagEl.classList.remove('hidden');
+    } else {
+      tagEl.classList.add('hidden');
+    }
+  }
   document.getElementById('arena-word-display').textContent = pr.display;
   document.getElementById('arena-kana-display').textContent = pr.kana;
 
@@ -1317,12 +1368,27 @@ function updateArenaHUD() {
   document.getElementById('arena-sp-bar').style.width = `${spPct}%`;
 
   const spBtn = document.getElementById('btn-trigger-skill');
+  const spBanner = document.getElementById('arena-sp-ready-banner');
+  const spBannerText = document.getElementById('arena-sp-ready-text');
+  const typingArea = document.getElementById('arena-typing-area');
+  const eqId = state.battle.equippedSkillId || state.battle.originPrefId || state.battle.conquered[0];
+  const eqData = BATTLE_DATA[eqId];
+
   if (spPct >= 100) {
     spBtn.disabled = false;
     spBtn.className = 'px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-extrabold shadow-lg animate-pulse cursor-pointer whitespace-nowrap';
+    if (spBanner) {
+      spBanner.classList.remove('hidden');
+      if (spBannerText && eqData) {
+        spBannerText.textContent = `必殺技「${eqData.skillName}」OK！［Spaceキー］で発動！`;
+      }
+    }
+    if (typingArea) typingArea.classList.add('ring-4', 'ring-amber-400');
   } else {
     spBtn.disabled = true;
     spBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-[11px] font-extrabold transition whitespace-nowrap';
+    if (spBanner) spBanner.classList.add('hidden');
+    if (typingArea) typingArea.classList.remove('ring-4', 'ring-amber-400');
   }
 }
 
@@ -1421,7 +1487,7 @@ function closeBattleArena(refreshMap = true) {
 // キーボード＆モバイル入力リスナー
 document.addEventListener('keydown', (e) => {
   if (!state.battle.inArena) return;
-  if (e.code === 'Space') {
+  if (e.code === 'Space' || e.key === ' ') {
     e.preventDefault();
     if (state.battle.sp >= 100) triggerSpecialSkill();
     return;
@@ -1442,7 +1508,13 @@ if (mobileInputEl) {
   mobileInputEl.addEventListener('input', (e) => {
     const val = e.target.value;
     if (val) {
-      for (const ch of val) handleBattleKeyInput(ch);
+      for (const ch of val) {
+        if (ch === ' ' && state.battle.sp >= 100) {
+          triggerSpecialSkill();
+        } else {
+          handleBattleKeyInput(ch);
+        }
+      }
       e.target.value = '';
     }
   });

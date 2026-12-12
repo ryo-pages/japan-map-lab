@@ -161,6 +161,7 @@ let state = {
     conquered: [],
     equippedSkillId: null,
     level: 1,
+    difficulty: 'normal',
     selectedTargetId: null,
     resetConfirm: false,
     inArena: false,
@@ -215,6 +216,7 @@ function loadSavedData() {
         else if (state.battle.conquered.length > 0) state.battle.originPrefId = state.battle.conquered[0];
         if (b.equippedSkillId) state.battle.equippedSkillId = b.equippedSkillId;
         if ([1, 2, 3].includes(b.level)) state.battle.level = b.level;
+        if (['easy', 'normal', 'hard'].includes(b.difficulty)) state.battle.difficulty = b.difficulty;
       }
     }
   } catch (e) {
@@ -232,7 +234,8 @@ function saveData() {
       originPrefId: state.battle.originPrefId,
       conquered: state.battle.conquered,
       equippedSkillId: state.battle.equippedSkillId,
-      level: state.battle.level
+      level: state.battle.level,
+      difficulty: state.battle.difficulty
     }));
   } catch (e) {
     console.warn('Storage save skipped:', e);

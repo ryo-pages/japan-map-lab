@@ -756,31 +756,57 @@
         </button>
       </div>
 
-      <!-- タイピングレベル切替ドック（コンパクト版） -->
-      <div class="game-panel p-2.5 space-y-1.5 shrink-0">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1">
-            <span>⌨️</span> タイピングレベル
-          </h3>
-          <span class="text-[10px] font-extrabold text-rose-200 bg-rose-600/45 border border-rose-400/60 px-2 py-0.5 rounded-full">人口が多い県ほど強い！</span>
+      <!-- 敵の強さ（難易度）＆タイピングレベル切替ドック（コンパクト版） -->
+      <div class="game-panel p-2.5 space-y-2 shrink-0">
+        <!-- 敵の強さ（難易度） -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1">
+              <span>🛡️</span> 敵の強さ（いつでも変更OK）
+            </h3>
+            <span id="battle-diff-hint" class="text-[10px] font-extrabold text-emerald-200 bg-emerald-600/35 border border-emerald-400/50 px-2 py-0.5 rounded-full">小学生おすすめ</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setBattleDifficulty('easy')" id="btn-bdiff-easy" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">🌱 やさしい</div>
+              <div class="text-[9px] opacity-90">ゆっくり・弱め</div>
+            </button>
+            <button onclick="setBattleDifficulty('normal')" id="btn-bdiff-normal" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">🔥 ふつう</div>
+              <div class="text-[9px] opacity-90">標準バランス</div>
+            </button>
+            <button onclick="setBattleDifficulty('hard')" id="btn-bdiff-hard" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">💀 げきむず</div>
+              <div class="text-[9px] opacity-90">本気の強敵</div>
+            </button>
+          </div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="setBattleLevel(1)" id="btn-blv-1" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-xs font-extrabold">Lv.1</div>
-            <div class="text-[10px] opacity-90">単語</div>
-          </button>
-          <button onclick="setBattleLevel(2)" id="btn-blv-2" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-xs font-extrabold">Lv.2</div>
-            <div class="text-[10px] opacity-90">短文</div>
-          </button>
-          <button onclick="setBattleLevel(3)" id="btn-blv-3" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-xs font-extrabold">Lv.3</div>
-            <div class="text-[10px] opacity-90">長文</div>
-          </button>
+
+        <div class="border-t border-slate-700/80 pt-1.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1">
+              <span>⌨️</span> タイピングレベル
+            </h3>
+            <span class="text-[10px] font-extrabold text-rose-200 bg-rose-600/45 border border-rose-400/60 px-2 py-0.5 rounded-full">人口が多い県ほど強い！</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setBattleLevel(1)" id="btn-blv-1" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">Lv.1</div>
+              <div class="text-[10px] opacity-90">単語</div>
+            </button>
+            <button onclick="setBattleLevel(2)" id="btn-blv-2" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">Lv.2</div>
+              <div class="text-[10px] opacity-90">短文</div>
+            </button>
+            <button onclick="setBattleLevel(3)" id="btn-blv-3" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+              <div class="text-xs font-extrabold">Lv.3</div>
+              <div class="text-[10px] opacity-90">長文</div>
+            </button>
+          </div>
+          <p id="battle-level-desc" class="text-[10px] text-slate-300 bg-black/40 rounded-lg px-2 py-1 border border-slate-700 font-bold leading-snug">
+            県名・県庁所在地・特産品・名所・偉人・おとなりの県の単語で攻撃しよう！
+          </p>
         </div>
-        <p id="battle-level-desc" class="text-[10px] text-slate-300 bg-black/40 rounded-lg px-2 py-1.5 border border-slate-700 font-bold leading-snug">
-          県名・県庁所在地・特産品・名所・偉人・おとなりの県の単語で攻撃しよう！
-        </p>
       </div>
     </div>
   </main>
@@ -1102,9 +1128,22 @@
 
       <!-- 下部：和風巻物 タイピング・コマンドウィンドウ -->
       <div class="p-3 sm:p-4 bg-[#1c1421] border-t-2 border-amber-600/60 space-y-2">
-        <div id="arena-typing-area" class="wafu-scroll rounded-2xl px-4 py-3 sm:py-3.5 text-center space-y-1.5 transition-colors">
-          <div id="arena-log" class="text-[11px] sm:text-xs font-extrabold text-amber-900 bg-amber-200/60 inline-block px-3 py-0.5 rounded-full">
-            敵将があらわれた！タイピングで攻撃しよう！
+        <!-- 必殺技SP100%時：見逃さない特大アピールバナー（Spaceキーまたはクリックで即発動！） -->
+        <button type="button" onclick="triggerSpecialSkill()" id="arena-sp-ready-banner" class="hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-sm sm:text-base border-2 border-white shadow-[0_0_25px_rgba(251,191,36,0.9)] animate-pulse flex items-center justify-center gap-2 cursor-pointer">
+          <span class="text-xl">💥</span>
+          <span id="arena-sp-ready-text">必殺技OK！［Spaceキー］またはタップで発動！</span>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-950 text-amber-300 text-xs font-mono">SPACE</span>
+        </button>
+
+        <div id="arena-typing-area" class="wafu-scroll rounded-2xl px-4 py-3 sm:py-3.5 text-center space-y-1.5 transition-all">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <div id="arena-log" class="text-[11px] sm:text-xs font-extrabold text-amber-900 bg-amber-200/60 inline-block px-3 py-0.5 rounded-full">
+              敵将があらわれた！タイピングで攻撃しよう！
+            </div>
+            <!-- 打たない補足情報（おとなりの県・人口など）はここに別枠で表示 -->
+            <div id="arena-word-tag" class="hidden text-[11px] sm:text-xs font-extrabold text-white bg-indigo-600 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full shadow-sm">
+              🏷️ おとなりの県
+            </div>
           </div>
           <div id="arena-word-display" class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-wide leading-snug">
             群馬県の県庁所在地は前橋市だ
@@ -1167,7 +1206,7 @@
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
-  <script src="main.js?v=2"></script>
-  <script src="battle.js?v=2"></script>
+  <script src="main.js?v=3"></script>
+  <script src="battle.js?v=3"></script>
 </body>
 </html>
