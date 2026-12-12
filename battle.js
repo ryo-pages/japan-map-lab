@@ -12,59 +12,64 @@ const BATTLE_SEA_LINKS = [
 ];
 
 const SKILL_TYPE_INFO = {
-  damage: { label: '⚔️ 大ダメージ', badgeClass: 'bg-rose-100 text-rose-800', desc: '自軍の攻撃力に応じた大ダメージを与える！' },
-  stun:   { label: '⏳ 足止め',     badgeClass: 'bg-cyan-100 text-cyan-800', desc: '敵の攻撃ゲージを0にして7秒間動きを止める！' },
-  heal:   { label: '💚 回復＆強化', badgeClass: 'bg-emerald-100 text-emerald-800', desc: '最大HPの35%回復＆次の3問は攻撃力1.5倍！' }
+  damage:  { label: '⚔️ 大ダメージ', badgeClass: 'bg-rose-100 text-rose-800',       desc: '敵に自軍の攻撃力に応じた大ダメージを与える！' },
+  stun:    { label: '⏳ 足止め',     badgeClass: 'bg-cyan-100 text-cyan-800',       desc: '敵の攻撃ゲージを0にして7秒間動きを止める！' },
+  heal:    { label: '💚 回復',       badgeClass: 'bg-emerald-100 text-emerald-800', desc: '自軍の体力を最大HPの45%回復する！' },
+  buff:    { label: '🔥 強化',       badgeClass: 'bg-orange-100 text-orange-800',   desc: '次の3問、タイピングの攻撃力が1.5倍になる！' },
+  barrier: { label: '🛡️ 鉄壁バリア', badgeClass: 'bg-sky-100 text-sky-800',         desc: '敵の攻撃を2回完全に防ぐ鉄壁バリアを張る！' },
+  counter: { label: '⚡ カウンター', badgeClass: 'bg-amber-100 text-amber-800',     desc: '次の敵の攻撃を無効化して倍返しする！' },
+  debuff:  { label: '🌪️ 弱体化',     badgeClass: 'bg-purple-100 text-purple-800',   desc: '15秒間、敵の攻撃力を半分にする！' },
+  slow:    { label: '⏱️ スロー',     badgeClass: 'bg-teal-100 text-teal-800',       desc: '15秒間、敵の攻撃ゲージの速さを半分にする！' }
 };
 
 const BATTLE_DATA = {
-  hokkaido:  { boss: 'クラーク博士', bossKana: 'くらーくはかせ', bossIcon: '🎓', skillName: '少年よ大志を抱け', skillType: 'heal',   capKana: 'さっぽろ', officeType: 'do',   s1: ['じゃがいも', 'じゃがいも'], s2: ['さっぽろ雪まつり', 'さっぽろゆきまつり'], s3: ['知床', 'しれとこ'] },
+  hokkaido:  { boss: 'クラーク博士', bossKana: 'くらーくはかせ', bossIcon: '🎓', skillName: '少年よ大志を抱け', skillType: 'buff',   capKana: 'さっぽろ', officeType: 'do',   s1: ['じゃがいも', 'じゃがいも'], s2: ['さっぽろ雪まつり', 'さっぽろゆきまつり'], s3: ['知床', 'しれとこ'] },
   aomori:    { boss: '太宰治', bossKana: 'だざいおさむ', bossIcon: '✒️', skillName: '走れメロス・ねぶた炎舞', skillType: 'damage', capKana: 'あおもり', s1: ['りんご', 'りんご'], s2: ['ねぶた祭', 'ねぶたまつり'], s3: ['十和田湖', 'とわだこ'] },
   iwate:     { boss: '宮沢賢治', bossKana: 'みやざわけんじ', bossIcon: '🌌', skillName: '銀河鉄道の夜', skillType: 'stun',   capKana: 'もりおか', s1: ['わんこそば', 'わんこそば'], s2: ['平泉', 'ひらいずみ'], s3: ['中尊寺', 'ちゅうそんじ'] },
-  miyagi:    { boss: '伊達政宗', bossKana: 'だてまさむね', bossIcon: '🌙', skillName: '独眼竜の眼光', skillType: 'stun',   capKana: 'せんだい', s1: ['牛たん', 'ぎゅうたん'], s2: ['松島', 'まつしま'], s3: ['七夕まつり', 'たなばたまつり'] },
-  akita:     { boss: '小野小町', bossKana: 'おののこまち', bossIcon: '🌸', skillName: '百人一首・雅な舞', skillType: 'stun',   capKana: 'あきた',   s1: ['あきたこまち', 'あきたこまち'], s2: ['なまはげ', 'なまはげ'], s3: ['田沢湖', 'たざわこ'] },
-  yamagata:  { boss: '松尾芭蕉', bossKana: 'まつおばしょう', bossIcon: '🖌️', skillName: 'おくのほそ道・最上川', skillType: 'damage', capKana: 'やまがた', s1: ['さくらんぼ', 'さくらんぼ'], s2: ['最上川', 'もがみがわ'], s3: ['蔵王温泉', 'ざおうおんせん'] },
+  miyagi:    { boss: '伊達政宗', bossKana: 'だてまさむね', bossIcon: '🌙', skillName: '独眼竜の眼光', skillType: 'debuff',   capKana: 'せんだい', s1: ['牛たん', 'ぎゅうたん'], s2: ['松島', 'まつしま'], s3: ['七夕まつり', 'たなばたまつり'] },
+  akita:     { boss: '小野小町', bossKana: 'おののこまち', bossIcon: '🌸', skillName: '百人一首・雅な舞', skillType: 'slow',   capKana: 'あきた',   s1: ['あきたこまち', 'あきたこまち'], s2: ['なまはげ', 'なまはげ'], s3: ['田沢湖', 'たざわこ'] },
+  yamagata:  { boss: '松尾芭蕉', bossKana: 'まつおばしょう', bossIcon: '🖌️', skillName: 'おくのほそ道・最上川', skillType: 'slow', capKana: 'やまがた', s1: ['さくらんぼ', 'さくらんぼ'], s2: ['最上川', 'もがみがわ'], s3: ['蔵王温泉', 'ざおうおんせん'] },
   fukushima: { boss: '野口英世', bossKana: 'のぐちひでよ', bossIcon: '🔬', skillName: '不屈の医学パワー', skillType: 'heal',   capKana: 'ふくしま', s1: ['もも', 'もも'], s2: ['赤べこ', 'あかべこ'], s3: ['猪苗代湖', 'いなわしろこ'] },
   ibaraki:   { boss: '徳川光圀', bossKana: 'とくがわみつくに', bossIcon: '印', skillName: '水戸黄門の印籠', skillType: 'stun',   capKana: 'みと',     s1: ['納豆', 'なっとう'], s2: ['メロン', 'めろん'], s3: ['偕楽園', 'かいらくえん'] },
   tochigi:   { boss: '那須与一', bossKana: 'なすのよいち', bossIcon: '🏹', skillName: '扇の的・必中矢', skillType: 'damage', capKana: 'うつのみや', s1: ['いちご', 'いちご'], s2: ['日光東照宮', 'にっこうとうしょうぐう'], s3: ['宇都宮ぎょうざ', 'うつのみやぎょうざ'] },
-  gunma:     { boss: '小松姫', bossKana: 'こまつひめ', bossIcon: '♨️', skillName: '沼田城の守り・湯けむり', skillType: 'heal',   capKana: 'まえばし', s1: ['草津温泉', 'くさつおんせん'], s2: ['こんにゃく', 'こんにゃく'], s3: ['富岡製糸場', 'とみおかせいしじょう'] },
-  saitama:   { boss: '渋沢栄一', bossKana: 'しぶさわえいいち', bossIcon: '💰', skillName: '近代日本の知恵', skillType: 'heal',   capKana: 'さいたま', s1: ['草加せんべい', 'そうかせんべい'], s2: ['深谷ねぎ', 'ふかやねぎ'], s3: ['川越', 'かわごえ'] },
+  gunma:     { boss: '小松姫', bossKana: 'こまつひめ', bossIcon: '♨️', skillName: '沼田城の守り・湯けむり', skillType: 'barrier',   capKana: 'まえばし', s1: ['草津温泉', 'くさつおんせん'], s2: ['こんにゃく', 'こんにゃく'], s3: ['富岡製糸場', 'とみおかせいしじょう'] },
+  saitama:   { boss: '渋沢栄一', bossKana: 'しぶさわえいいち', bossIcon: '💰', skillName: '近代日本の知恵', skillType: 'buff',   capKana: 'さいたま', s1: ['草加せんべい', 'そうかせんべい'], s2: ['深谷ねぎ', 'ふかやねぎ'], s3: ['川越', 'かわごえ'] },
   chiba:     { boss: '伊能忠敬', bossKana: 'いのうただたか', bossIcon: '🧭', skillName: '日本地図の測量術', skillType: 'stun',   capKana: 'ちば',     s1: ['らっかせい', 'らっかせい'], s2: ['成田空港', 'なりたくうこう'], s3: ['房総半島', 'ぼうそうはんとう'] },
-  tokyo:     { boss: '徳川家康', bossKana: 'とくがわいえやす', bossIcon: '🗼', skillName: '江戸幕府の太平', skillType: 'heal',   capKana: 'とうきょう', officeType: 'to', s1: ['東京タワー', 'とうきょうたわー'], s2: ['スカイツリー', 'すかいつりー'], s3: ['浅草', 'あさくさ'] },
-  kanagawa:  { boss: '北条政子', bossKana: 'ほうじょうまさこ', bossIcon: '⛩️', skillName: '尼将軍の大演説', skillType: 'damage', capKana: 'よこはま', s1: ['横浜港', 'よこはまこう'], s2: ['鎌倉大仏', 'かまくらだいぶつ'], s3: ['箱根温泉', 'はこねおんせん'] },
-  niigata:   { boss: '上杉謙信', bossKana: 'うえすぎけんしん', bossIcon: '🐉', skillName: '越後の龍・車懸り', skillType: 'damage', capKana: 'にいがた', s1: ['コシヒカリ', 'こしひかり'], s2: ['信濃川', 'しなのがわ'], s3: ['佐渡島', 'さどがしま'] },
-  toyama:    { boss: '大伴家持', bossKana: 'おおとものやかもち', bossIcon: '🌷', skillName: '万葉集・立山の詠歌', skillType: 'stun',   capKana: 'とやま',   s1: ['チューリップ', 'ちゅーりっぷ'], s2: ['ホタルイカ', 'ほたるいか'], s3: ['立山連峰', 'たてやまれんぽう'] },
+  tokyo:     { boss: '徳川家康', bossKana: 'とくがわいえやす', bossIcon: '🗼', skillName: '江戸幕府の太平', skillType: 'barrier',   capKana: 'とうきょう', officeType: 'to', s1: ['東京タワー', 'とうきょうたわー'], s2: ['スカイツリー', 'すかいつりー'], s3: ['浅草', 'あさくさ'] },
+  kanagawa:  { boss: '北条政子', bossKana: 'ほうじょうまさこ', bossIcon: '⛩️', skillName: '尼将軍の大演説', skillType: 'debuff', capKana: 'よこはま', s1: ['横浜港', 'よこはまこう'], s2: ['鎌倉大仏', 'かまくらだいぶつ'], s3: ['箱根温泉', 'はこねおんせん'] },
+  niigata:   { boss: '上杉謙信', bossKana: 'うえすぎけんしん', bossIcon: '🐉', skillName: '越後の龍・車懸り', skillType: 'counter', capKana: 'にいがた', s1: ['コシヒカリ', 'こしひかり'], s2: ['信濃川', 'しなのがわ'], s3: ['佐渡島', 'さどがしま'] },
+  toyama:    { boss: '大伴家持', bossKana: 'おおとものやかもち', bossIcon: '🌷', skillName: '万葉集・立山の詠歌', skillType: 'slow',   capKana: 'とやま',   s1: ['チューリップ', 'ちゅーりっぷ'], s2: ['ホタルイカ', 'ほたるいか'], s3: ['立山連峰', 'たてやまれんぽう'] },
   ishikawa:  { boss: '前田利家', bossKana: 'まえだとしいえ', bossIcon: '✨', skillName: '加賀百万石の槍', skillType: 'damage', capKana: 'かなざわ', s1: ['金箔', 'きんぱく'], s2: ['兼六園', 'けんろくえん'], s3: ['能登半島', 'のとはんとう'] },
-  fukui:     { boss: '杉田玄白', bossKana: 'すぎたげんぱく', bossIcon: '📖', skillName: '解体新書のひらめき', skillType: 'damage', capKana: 'ふくい',   s1: ['恐竜化石', 'きょうりゅうかせき'], s2: ['めがね', 'めがね'], s3: ['東尋坊', 'とうじんぼう'] },
+  fukui:     { boss: '杉田玄白', bossKana: 'すぎたげんぱく', bossIcon: '📖', skillName: '解体新書のひらめき', skillType: 'debuff', capKana: 'ふくい',   s1: ['恐竜化石', 'きょうりゅうかせき'], s2: ['めがね', 'めがね'], s3: ['東尋坊', 'とうじんぼう'] },
   yamanashi: { boss: '武田信玄', bossKana: 'たけだしんげん', bossIcon: '🐯', skillName: '風林火山の猛攻', skillType: 'damage', capKana: 'こうふ',   s1: ['ぶどう', 'ぶどう'], s2: ['富士山', 'ふじさん'], s3: ['河口湖', 'かわぐちこ'] },
-  nagano:    { boss: '真田幸村', bossKana: 'さなだゆきむら', bossIcon: '⚔️', skillName: '六文銭・赤備えの奇策', skillType: 'stun',   capKana: 'ながの',   s1: ['レタス', 'れたす'], s2: ['信州そば', 'しんしゅうそば'], s3: ['松本城', 'まつもとじょう'] },
-  gifu:      { boss: '明智光秀', bossKana: 'あけちみつひで', bossIcon: '💠', skillName: '水色桔梗・電撃の策', skillType: 'damage', capKana: 'ぎふ',     s1: ['白川郷', 'しらかわごう'], s2: ['さるぼぼ', 'さるぼぼ'], s3: ['飛騨高山', 'ひだたかやま'] },
+  nagano:    { boss: '真田幸村', bossKana: 'さなだゆきむら', bossIcon: '⚔️', skillName: '六文銭・赤備えの奇策', skillType: 'counter',   capKana: 'ながの',   s1: ['レタス', 'れたす'], s2: ['信州そば', 'しんしゅうそば'], s3: ['松本城', 'まつもとじょう'] },
+  gifu:      { boss: '明智光秀', bossKana: 'あけちみつひで', bossIcon: '💠', skillName: '水色桔梗・電撃の策', skillType: 'counter', capKana: 'ぎふ',     s1: ['白川郷', 'しらかわごう'], s2: ['さるぼぼ', 'さるぼぼ'], s3: ['飛騨高山', 'ひだたかやま'] },
   shizuoka:  { boss: '井伊直虎', bossKana: 'いいなおとら', bossIcon: '🍵', skillName: '女城主の緑茶エール', skillType: 'heal',   capKana: 'しずおか', s1: ['お茶', 'おちゃ'], s2: ['富士山', 'ふじさん'], s3: ['浜名湖', 'はまなこ'] },
   aichi:     { boss: '織田信長', bossKana: 'おだのぶなが', bossIcon: '🔥', skillName: '天下布武', skillType: 'damage', capKana: 'なごや',   s1: ['名古屋城', 'なごやじょう'], s2: ['自動車工業', 'じどうしゃこうぎょう'], s3: ['しゃちほこ', 'しゃちほこ'] },
   mie:       { boss: '服部半蔵', bossKana: 'はっとりはんぞう', bossIcon: '🥷', skillName: '伊賀忍法・影縫い', skillType: 'stun',   capKana: 'つ',       s1: ['伊勢神宮', 'いせじんぐう'], s2: ['真珠', 'しんじゅ'], s3: ['鈴鹿サーキット', 'すずかさーきっと'] },
-  shiga:     { boss: '石田三成', bossKana: 'いしだみつなり', bossIcon: '🏞️', skillName: '大一大万大吉', skillType: 'heal',   capKana: 'おおつ',   s1: ['琵琶湖', 'びわこ'], s2: ['近江牛', 'おうみぎゅう'], s3: ['彦根城', 'ひこねじょう'] },
-  kyoto:     { boss: '紫式部', bossKana: 'むらさきしきぶ', bossIcon: '🌸', skillName: '源氏物語・黄金の筆', skillType: 'damage', capKana: 'きょうと', officeType: 'fu', s1: ['金閣寺', 'きんかくじ'], s2: ['清水寺', 'きよみずでら'], s3: ['嵐山', 'あらしやま'] },
-  osaka:     { boss: '豊臣秀吉', bossKana: 'とよとみひでよし', bossIcon: '🏯', skillName: '太閤の千成瓢箪', skillType: 'damage', capKana: 'おおさか', officeType: 'fu', s1: ['たこやき', 'たこやき'], s2: ['大阪城', 'おおさかじょう'], s3: ['通天閣', 'つうてんかく'] },
-  hyogo:     { boss: '平清盛', bossKana: 'たいらのきよもり', bossIcon: '☀️', skillName: '日宋貿易・太陽の扇', skillType: 'stun',   capKana: 'こうべ',   s1: ['姫路城', 'ひめじじょう'], s2: ['神戸牛', 'こうべぎゅう'], s3: ['淡路島', 'あわじしま'] },
-  nara:      { boss: '聖徳太子', bossKana: 'しょうとくたいし', bossIcon: '🦌', skillName: '十七条の和の力', skillType: 'heal',   capKana: 'なら',     s1: ['東大寺', 'とうだいじ'], s2: ['法隆寺', 'ほうりゅうじ'], s3: ['奈良公園', 'ならこうえん'] },
+  shiga:     { boss: '石田三成', bossKana: 'いしだみつなり', bossIcon: '🏞️', skillName: '大一大万大吉', skillType: 'barrier',   capKana: 'おおつ',   s1: ['琵琶湖', 'びわこ'], s2: ['近江牛', 'おうみぎゅう'], s3: ['彦根城', 'ひこねじょう'] },
+  kyoto:     { boss: '紫式部', bossKana: 'むらさきしきぶ', bossIcon: '🌸', skillName: '源氏物語・黄金の筆', skillType: 'slow', capKana: 'きょうと', officeType: 'fu', s1: ['金閣寺', 'きんかくじ'], s2: ['清水寺', 'きよみずでら'], s3: ['嵐山', 'あらしやま'] },
+  osaka:     { boss: '豊臣秀吉', bossKana: 'とよとみひでよし', bossIcon: '🏯', skillName: '太閤の千成瓢箪', skillType: 'buff', capKana: 'おおさか', officeType: 'fu', s1: ['たこやき', 'たこやき'], s2: ['大阪城', 'おおさかじょう'], s3: ['通天閣', 'つうてんかく'] },
+  hyogo:     { boss: '平清盛', bossKana: 'たいらのきよもり', bossIcon: '☀️', skillName: '日宋貿易・太陽の扇', skillType: 'counter',   capKana: 'こうべ',   s1: ['姫路城', 'ひめじじょう'], s2: ['神戸牛', 'こうべぎゅう'], s3: ['淡路島', 'あわじしま'] },
+  nara:      { boss: '聖徳太子', bossKana: 'しょうとくたいし', bossIcon: '🦌', skillName: '十七条の和の力', skillType: 'barrier',   capKana: 'なら',     s1: ['東大寺', 'とうだいじ'], s2: ['法隆寺', 'ほうりゅうじ'], s3: ['奈良公園', 'ならこうえん'] },
   wakayama:  { boss: '徳川吉宗', bossKana: 'とくがわよしむね', bossIcon: '🍊', skillName: '紀州みかんチャージ', skillType: 'heal',   capKana: 'わかやま', s1: ['みかん', 'みかん'], s2: ['うめぼし', 'うめぼし'], s3: ['熊野古道', 'くまのこどう'] },
-  tottori:   { boss: '大国主命', bossKana: 'おおくにぬしのみこと', bossIcon: '🐇', skillName: '因幡の白うさぎ・砂丘風', skillType: 'stun',   capKana: 'とっとり', s1: ['鳥取砂丘', 'とっとりさきゅう'], s2: ['なし', 'なし'], s3: ['大山', 'だいせん'] },
+  tottori:   { boss: '大国主命', bossKana: 'おおくにぬしのみこと', bossIcon: '🐇', skillName: '因幡の白うさぎ・砂丘風', skillType: 'debuff',   capKana: 'とっとり', s1: ['鳥取砂丘', 'とっとりさきゅう'], s2: ['なし', 'なし'], s3: ['大山', 'だいせん'] },
   shimane:   { boss: '出雲阿国', bossKana: 'いずものおくに', bossIcon: '⛩️', skillName: 'かぶき踊り・縁結びの舞', skillType: 'heal',   capKana: 'まつえ',   s1: ['出雲大社', 'いずもたいしゃ'], s2: ['しじみ', 'しじみ'], s3: ['石見銀山', 'いわみぎんざん'] },
   okayama:   { boss: '桃太郎', bossKana: 'ももたろう', bossIcon: '🍑', skillName: '鬼退治・日本一の斬撃', skillType: 'damage', capKana: 'おかやま', s1: ['もも', 'もも'], s2: ['マスカット', 'ますかっと'], s3: ['瀬戸大橋', 'せとおおはし'] },
-  hiroshima: { boss: '毛利元就', bossKana: 'もうりもとなり', bossIcon: '🏹', skillName: '三本の矢・連撃', skillType: 'damage', capKana: 'ひろしま', s1: ['かき', 'かき'], s2: ['厳島神社', 'いつくしまじんじゃ'], s3: ['お好み焼き', 'おこのみやき'] },
+  hiroshima: { boss: '毛利元就', bossKana: 'もうりもとなり', bossIcon: '🏹', skillName: '三本の矢・連撃', skillType: 'counter', capKana: 'ひろしま', s1: ['かき', 'かき'], s2: ['厳島神社', 'いつくしまじんじゃ'], s3: ['お好み焼き', 'おこのみやき'] },
   yamaguchi: { boss: '金子みすゞ', bossKana: 'かねこみすず', bossIcon: '🌟', skillName: 'みんなちがってみんないい', skillType: 'heal',   capKana: 'やまぐち', s1: ['ふぐ', 'ふぐ'], s2: ['秋吉台', 'あきよしだい'], s3: ['関門海峡', 'かんもんかいきょう'] },
-  tokushima: { boss: '源義経', bossKana: 'みなもとのよしつね', bossIcon: '🌀', skillName: '八艘飛び・鳴門のうずしお', skillType: 'stun',   capKana: 'とくしま', s1: ['うずしお', 'うずしお'], s2: ['阿波おどり', 'あわおどり'], s3: ['すだち', 'すだち'] },
+  tokushima: { boss: '源義経', bossKana: 'みなもとのよしつね', bossIcon: '🌀', skillName: '八艘飛び・鳴門のうずしお', skillType: 'slow',   capKana: 'とくしま', s1: ['うずしお', 'うずしお'], s2: ['阿波おどり', 'あわおどり'], s3: ['すだち', 'すだち'] },
   kagawa:    { boss: '平賀源内', bossKana: 'ひらがげんない', bossIcon: '⚡', skillName: 'エレキテル電撃', skillType: 'stun',   capKana: 'たかまつ', s1: ['さぬきうどん', 'さぬきうどん'], s2: ['オリーブ', 'おりーぶ'], s3: ['瀬戸内海', 'せとないかい'] },
-  ehime:     { boss: '正岡子規', bossKana: 'まさおかしき', bossIcon: '⚾', skillName: '俳句＆野球エール', skillType: 'heal',   capKana: 'まつやま', s1: ['みかん', 'みかん'], s2: ['道後温泉', 'どうごおんせん'], s3: ['今治タオル', 'いまばりたおる'] },
-  kochi:     { boss: '坂本龍馬', bossKana: 'さかもとりょうま', bossIcon: '🐟', skillName: '土佐のカツオパワー', skillType: 'heal',   capKana: 'こうち',   s1: ['かつお', 'かつお'], s2: ['四万十川', 'しまんとがわ'], s3: ['桂浜', 'かつらはま'] },
-  fukuoka:   { boss: '菅原道真', bossKana: 'すがわらのみちざね', bossIcon: '🌸', skillName: '飛梅・学問の神の雷撃', skillType: 'damage', capKana: 'ふくおか', s1: ['博多ラーメン', 'はかたらーめん'], s2: ['明太子', 'めんたいこ'], s3: ['太宰府天満宮', 'だざいふてんまんぐう'] },
+  ehime:     { boss: '正岡子規', bossKana: 'まさおかしき', bossIcon: '⚾', skillName: '俳句＆野球エール', skillType: 'buff',   capKana: 'まつやま', s1: ['みかん', 'みかん'], s2: ['道後温泉', 'どうごおんせん'], s3: ['今治タオル', 'いまばりたおる'] },
+  kochi:     { boss: '坂本龍馬', bossKana: 'さかもとりょうま', bossIcon: '🐟', skillName: '土佐のカツオパワー', skillType: 'buff',   capKana: 'こうち',   s1: ['かつお', 'かつお'], s2: ['四万十川', 'しまんとがわ'], s3: ['桂浜', 'かつらはま'] },
+  fukuoka:   { boss: '菅原道真', bossKana: 'すがわらのみちざね', bossIcon: '🌸', skillName: '飛梅・学問の神の雷撃', skillType: 'debuff', capKana: 'ふくおか', s1: ['博多ラーメン', 'はかたらーめん'], s2: ['明太子', 'めんたいこ'], s3: ['太宰府天満宮', 'だざいふてんまんぐう'] },
   saga:      { boss: '卑弥呼', bossKana: 'ひみこ', bossIcon: '🏺', skillName: '邪馬台国の銅鏡封印', skillType: 'stun',   capKana: 'さが',     s1: ['有田焼', 'ありたやき'], s2: ['吉野ヶ里遺跡', 'よしのがりいせき'], s3: ['有明海', 'ありあけかい'] },
-  nagasaki:  { boss: '天草四郎', bossKana: 'あまくさしろう', bossIcon: '✝️', skillName: '島原の光・希望の旗', skillType: 'stun',   capKana: 'ながさき', s1: ['カステラ', 'かすてら'], s2: ['ハウステンボス', 'はうすてんぼす'], s3: ['グラバー園', 'ぐらばーえん'] },
-  kumamoto:  { boss: '加藤清正', bossKana: 'かとうきよまさ', bossIcon: '🐯', skillName: '熊本城・虎退治の槍', skillType: 'damage', capKana: 'くまもと', s1: ['すいか', 'すいか'], s2: ['阿蘇山', 'あそさん'], s3: ['熊本城', 'くまもとじょう'] },
+  nagasaki:  { boss: '天草四郎', bossKana: 'あまくさしろう', bossIcon: '✝️', skillName: '島原の光・希望の旗', skillType: 'debuff',   capKana: 'ながさき', s1: ['カステラ', 'かすてら'], s2: ['ハウステンボス', 'はうすてんぼす'], s3: ['グラバー園', 'ぐらばーえん'] },
+  kumamoto:  { boss: '加藤清正', bossKana: 'かとうきよまさ', bossIcon: '🐯', skillName: '熊本城・虎退治の槍', skillType: 'barrier', capKana: 'くまもと', s1: ['すいか', 'すいか'], s2: ['阿蘇山', 'あそさん'], s3: ['熊本城', 'くまもとじょう'] },
   oita:      { boss: 'ザビエル', bossKana: 'ざびえる', bossIcon: '♨️', skillName: '別府の湯けむり・伝来の光', skillType: 'heal',   capKana: 'おおいた', s1: ['別府温泉', 'べっぷおんせん'], s2: ['かぼす', 'かぼす'], s3: ['湯布院', 'ゆふいん'] },
-  miyazaki:  { boss: '天照大御神', bossKana: 'あまてらすおおみかみ', bossIcon: '☀️', skillName: '天岩戸・太陽の輝き', skillType: 'heal',   capKana: 'みやざき', s1: ['マンゴー', 'まんごー'], s2: ['高千穂峡', 'たかちほきょう'], s3: ['ピーマン', 'ぴーまん'] },
-  kagoshima: { boss: '西郷隆盛', bossKana: 'さいごうたかもり', bossIcon: '🌋', skillName: '桜島マグマ・敬天愛人', skillType: 'damage', capKana: 'かごしま', s1: ['桜島', 'さくらじま'], s2: ['さつまいも', 'さつまいも'], s3: ['屋久島', 'やくしま'] },
-  okinawa:   { boss: '尚巴志', bossKana: 'しょうはし', bossIcon: '🌺', skillName: '琉球王の首里城ブレス', skillType: 'damage', capKana: 'なは',     s1: ['ゴーヤー', 'ごーやー'], s2: ['首里城', 'しゅりじょう'], s3: ['美ら海水族館', 'ちゅらうみすいぞくかん'] }
+  miyazaki:  { boss: '天照大御神', bossKana: 'あまてらすおおみかみ', bossIcon: '☀️', skillName: '天岩戸・太陽の輝き', skillType: 'barrier',   capKana: 'みやざき', s1: ['マンゴー', 'まんごー'], s2: ['高千穂峡', 'たかちほきょう'], s3: ['ピーマン', 'ぴーまん'] },
+  kagoshima: { boss: '西郷隆盛', bossKana: 'さいごうたかもり', bossIcon: '🌋', skillName: '桜島マグマ・敬天愛人', skillType: 'buff', capKana: 'かごしま', s1: ['桜島', 'さくらじま'], s2: ['さつまいも', 'さつまいも'], s3: ['屋久島', 'やくしま'] },
+  okinawa:   { boss: '尚巴志', bossKana: 'しょうはし', bossIcon: '🌺', skillName: '琉球王の首里城ブレス', skillType: 'counter', capKana: 'なは',     s1: ['ゴーヤー', 'ごーやー'], s2: ['首里城', 'しゅりじょう'], s3: ['美ら海水族館', 'ちゅらうみすいぞくかん'] }
 };
 
 // =========================================================================
@@ -576,7 +581,7 @@ function renderBattleSkillModal() {
   const progressEl = document.getElementById('skill-modal-progress');
   if (progressEl) progressEl.textContent = `${conquered.length} / 47 解放`;
 
-  ['all', 'unlocked', 'damage', 'stun', 'heal'].forEach(key => {
+  ['all', 'unlocked', 'damage', 'stun', 'heal', 'buff', 'barrier', 'counter', 'debuff', 'slow'].forEach(key => {
     const btn = document.getElementById(`skill-filter-${key}`);
     if (!btn) return;
     const active = skillModalFilter === key;
@@ -596,7 +601,7 @@ function renderBattleSkillModal() {
     const unlocked = conquered.includes(p.id);
     const bd = BATTLE_DATA[p.id];
     if (skillModalFilter === 'unlocked') return unlocked;
-    if (skillModalFilter === 'damage' || skillModalFilter === 'stun' || skillModalFilter === 'heal') {
+    if (['damage', 'stun', 'heal', 'buff', 'barrier', 'counter', 'debuff', 'slow'].includes(skillModalFilter)) {
       return unlocked && bd && bd.skillType === skillModalFilter;
     }
     return true;
@@ -986,6 +991,74 @@ const BattleFX = {
           life: 1, decay: 0.02 + Math.random() * 0.015
         });
       }
+    } else if (type === 'barrier') {
+      this.rings.push({ x: playerX, y: playerY, r: 18, maxR: 96, color: '#38bdf8', life: 1, hex: true });
+      this.rings.push({ x: playerX, y: playerY, r: 10, maxR: 70, color: '#bae6fd', life: 1, hex: true });
+      for (let i = 0; i < 32; i++) {
+        const ang = (Math.PI * 2 / 32) * i;
+        this.particles.push({
+          x: playerX + Math.cos(ang) * 45, y: playerY + Math.sin(ang) * 45,
+          vx: Math.cos(ang) * 1.8, vy: Math.sin(ang) * 1.8,
+          r: 3 + Math.random() * 3.5,
+          color: ['#38bdf8', '#7dd3fc', '#ffffff'][i % 3],
+          life: 1, decay: 0.02 + Math.random() * 0.015
+        });
+      }
+    } else if (type === 'counter') {
+      this.rings.push({ x: playerX, y: playerY, r: 12, maxR: 92, color: '#fbbf24', life: 1, hex: false });
+      this.slashes.push({ x1: playerX - 40, y1: playerY + 30, x2: enemyX, y2: enemyY, life: 1, color: '#fde047' });
+      for (let i = 0; i < 36; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.0 + Math.random() * 5.0;
+        this.particles.push({
+          x: playerX, y: playerY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          r: 2.5 + Math.random() * 4.5,
+          color: ['#fde047', '#f59e0b', '#ffffff'][i % 3],
+          life: 1, decay: 0.022 + Math.random() * 0.015
+        });
+      }
+    } else if (type === 'debuff') {
+      this.rings.push({ x: enemyX, y: enemyY, r: 95, maxR: 18, color: '#a855f7', life: 1, hex: true });
+      this.rings.push({ x: enemyX, y: enemyY, r: 68, maxR: 12, color: '#e879f9', life: 1, hex: false });
+      for (let i = 0; i < 36; i++) {
+        this.particles.push({
+          x: enemyX + (Math.random() - 0.5) * 95,
+          y: enemyY - 45 + Math.random() * 25,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 1.8 + Math.random() * 3.2,
+          r: 2.5 + Math.random() * 4.5,
+          color: ['#c084fc', '#a855f7', '#e879f9', '#ffffff'][i % 4],
+          life: 1, decay: 0.018 + Math.random() * 0.015
+        });
+      }
+    } else if (type === 'buff') {
+      this.rings.push({ x: playerX, y: playerY, r: 12, maxR: 92, color: '#fb923c', life: 1, hex: false });
+      this.rings.push({ x: playerX, y: playerY, r: 6, maxR: 64, color: '#fde047', life: 1, hex: false });
+      for (let i = 0; i < 36; i++) {
+        this.particles.push({
+          x: playerX + (Math.random() - 0.5) * 90,
+          y: playerY + 35 + Math.random() * 20,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: -(2.6 + Math.random() * 4.2),
+          r: 3 + Math.random() * 4.5,
+          color: ['#fb923c', '#f97316', '#fde047', '#ffffff'][i % 4],
+          life: 1, decay: 0.02 + Math.random() * 0.015
+        });
+      }
+    } else if (type === 'slow') {
+      this.rings.push({ x: enemyX, y: enemyY, r: 16, maxR: 96, color: '#2dd4bf', life: 1, hex: false });
+      this.rings.push({ x: enemyX, y: enemyY, r: 8, maxR: 66, color: '#99f6e4', life: 1, hex: true });
+      for (let i = 0; i < 30; i++) {
+        const ang = (Math.PI * 2 / 30) * i;
+        this.particles.push({
+          x: enemyX + Math.cos(ang) * 52, y: enemyY + Math.sin(ang) * 52,
+          vx: -Math.cos(ang) * 0.9, vy: -Math.sin(ang) * 0.9,
+          r: 2.5 + Math.random() * 3.5,
+          color: ['#2dd4bf', '#5eead4', '#ffffff'][i % 3],
+          life: 1, decay: 0.016 + Math.random() * 0.01
+        });
+      }
     } else {
       this.rings.push({ x: playerX, y: playerY, r: 14, maxR: 88, color: '#34d399', life: 1, hex: false });
       this.rings.push({ x: playerX, y: playerY, r: 6, maxR: 60, color: '#fde047', life: 1, hex: false });
@@ -1120,6 +1193,10 @@ function startBattleMatch() {
   state.battle.enemyAtkGauge = 0;
   state.battle.stunMs = 0;
   state.battle.buffTurns = 0;
+  state.battle.barrierCount = 0;
+  state.battle.counterActive = false;
+  state.battle.debuffMs = 0;
+  state.battle.slowMs = 0;
   state.battle.combo = 0;
   state.battle.promptQueue = buildBattlePrompts(targetId, state.battle.level);
 
@@ -1147,27 +1224,63 @@ function startBattleMatch() {
 
   state.battle.loopId = setInterval(() => {
     if (!state.battle.inArena) return;
+    if (state.battle.debuffMs > 0) {
+      state.battle.debuffMs = Math.max(0, state.battle.debuffMs - 100);
+    }
+    if (state.battle.slowMs > 0) {
+      state.battle.slowMs = Math.max(0, state.battle.slowMs - 100);
+    }
     if (state.battle.stunMs > 0) {
       state.battle.stunMs = Math.max(0, state.battle.stunMs - 100);
       updateArenaHUD();
       return;
     }
     const baseSpeed = state.battle.level === 1 ? 1.15 : (state.battle.level === 2 ? 0.95 : 0.8);
-    const speed = baseSpeed * getBattleDifficultyConfig().speedMult;
+    const slowMult = state.battle.slowMs > 0 ? 0.5 : 1.0;
+    const speed = baseSpeed * getBattleDifficultyConfig().speedMult * slowMult;
     state.battle.enemyAtkGauge += speed;
     if (state.battle.enemyAtkGauge >= 100) {
       state.battle.enemyAtkGauge = 0;
-      const dmg = state.battle.enemyAtkDmg;
-      state.battle.playerHp = Math.max(0, state.battle.playerHp - dmg);
-      state.battle.combo = 0;
-      playSound('wrong');
-      triggerArenaAnim('arena-enemy-sprite', 'animate-lunge-enemy');
-      triggerArenaAnim('battle-arena-card', 'animate-arena-shake');
-      spawnDamagePopup('player', `-${dmg}`, 'text-rose-400');
-      document.getElementById('arena-log').textContent = `💥 ${bd.boss}の攻撃！${dmg}のダメージを受けた！`;
-      if (state.battle.playerHp <= 0) {
-        finishBattleMatch(false);
-        return;
+      const rawDmg = state.battle.enemyAtkDmg;
+      const dmg = state.battle.debuffMs > 0 ? Math.max(5, Math.round(rawDmg * 0.5)) : rawDmg;
+
+      if (state.battle.counterActive) {
+        state.battle.counterActive = false;
+        const curArmy = getPlayerArmyStats();
+        const counterDmg = Math.max(Math.round(80 * curArmy.atkMult), Math.round(rawDmg * 1.8));
+        state.battle.enemyHp = Math.max(0, state.battle.enemyHp - counterDmg);
+        playSound('fanfare');
+        BattleFX.play('counter');
+        triggerArenaAnim('arena-player-sprite', 'animate-lunge-player');
+        triggerArenaAnim('arena-enemy-sprite', 'animate-battle-hit');
+        spawnDamagePopup('enemy', `倍返し -${counterDmg}!!`, 'text-amber-300');
+        document.getElementById('arena-log').textContent = `⚡ カウンター炸裂！${bd.boss}の攻撃を跳ね返し ${counterDmg} ダメージ！`;
+        updateArenaHUD();
+        if (state.battle.enemyHp <= 0) {
+          finishBattleMatch(true);
+          return;
+        }
+      } else if (state.battle.barrierCount > 0) {
+        state.battle.barrierCount--;
+        playSound('correct');
+        BattleFX.play('barrier');
+        triggerArenaAnim('arena-enemy-sprite', 'animate-lunge-enemy');
+        spawnDamagePopup('player', '🛡️ GUARD!', 'text-sky-300');
+        document.getElementById('arena-log').textContent = `🛡️ 鉄壁バリアで ${bd.boss} の攻撃を完全に防いだ！（残り${state.battle.barrierCount}回）`;
+      } else {
+        state.battle.playerHp = Math.max(0, state.battle.playerHp - dmg);
+        state.battle.combo = 0;
+        playSound('wrong');
+        triggerArenaAnim('arena-enemy-sprite', 'animate-lunge-enemy');
+        triggerArenaAnim('battle-arena-card', 'animate-arena-shake');
+        spawnDamagePopup('player', `-${dmg}`, 'text-rose-400');
+        document.getElementById('arena-log').textContent = state.battle.debuffMs > 0
+          ? `🌪️ 弱体化で半減！${bd.boss}の攻撃で ${dmg} のダメージ！`
+          : `💥 ${bd.boss}の攻撃！${dmg}のダメージを受けた！`;
+        if (state.battle.playerHp <= 0) {
+          finishBattleMatch(false);
+          return;
+        }
       }
     }
     updateArenaHUD();
@@ -1306,9 +1419,9 @@ function triggerSpecialSkill() {
 
   let effText = '';
   if (eqData.skillType === 'damage') {
-    const spDmg = Math.round(110 * army.atkMult);
+    const spDmg = Math.round(70 * army.atkMult);
     state.battle.enemyHp = Math.max(0, state.battle.enemyHp - spDmg);
-    effText = `⚔️ 敵に ${spDmg} の超特大ダメージ！`;
+    effText = `⚔️ 敵に ${spDmg} の大ダメージ！`;
     triggerArenaAnim('battle-arena-card', 'animate-arena-shake');
     spawnDamagePopup('enemy', `-${spDmg}!!`, 'text-rose-400');
   } else if (eqData.skillType === 'stun') {
@@ -1316,11 +1429,30 @@ function triggerSpecialSkill() {
     state.battle.stunMs = 7000;
     effText = '⏳ 敵の攻撃ゲージを0にして7秒間封印！';
     spawnDamagePopup('enemy', '封印!!', 'text-cyan-300');
-  } else {
-    const healAmt = Math.round(state.battle.playerMaxHp * 0.35);
-    state.battle.playerHp = Math.min(state.battle.playerMaxHp, state.battle.playerHp + healAmt);
+  } else if (eqData.skillType === 'buff') {
     state.battle.buffTurns = 3;
-    effText = `💚 HPが ${healAmt} 回復＆次の3問は攻撃力1.5倍！`;
+    effText = '🔥 パワーアップ！次の3問は攻撃力1.5倍！';
+    spawnDamagePopup('player', '🔥 攻撃1.5倍!', 'text-orange-300');
+  } else if (eqData.skillType === 'barrier') {
+    state.battle.barrierCount = Math.min(3, state.battle.barrierCount + 2);
+    effText = `🛡️ 鉄壁バリア展開！敵の攻撃を ${state.battle.barrierCount} 回完全に防ぐ！`;
+    spawnDamagePopup('player', '🛡️ バリア!', 'text-sky-300');
+  } else if (eqData.skillType === 'counter') {
+    state.battle.counterActive = true;
+    effText = '⚡ カウンター待機！次の敵の攻撃を無効化して倍返し！';
+    spawnDamagePopup('player', '⚡ 反撃待機!', 'text-amber-300');
+  } else if (eqData.skillType === 'debuff') {
+    state.battle.debuffMs = 15000;
+    effText = '🌪️ 15秒間、敵の攻撃力を半分にした！';
+    spawnDamagePopup('enemy', '🌪️ 攻撃半減!', 'text-purple-300');
+  } else if (eqData.skillType === 'slow') {
+    state.battle.slowMs = 15000;
+    effText = '⏱️ 15秒間、敵の攻撃スピードを半分にした！';
+    spawnDamagePopup('enemy', '⏱️ スロー!', 'text-teal-300');
+  } else {
+    const healAmt = Math.round(state.battle.playerMaxHp * 0.45);
+    state.battle.playerHp = Math.min(state.battle.playerMaxHp, state.battle.playerHp + healAmt);
+    effText = `💚 体力が ${healAmt} 回復した！`;
     spawnDamagePopup('player', `+${healAmt}`, 'text-emerald-300');
   }
 
@@ -1365,7 +1497,30 @@ function updateArenaHUD() {
   document.getElementById('arena-player-hp-text').textContent = `${state.battle.playerHp} / ${state.battle.playerMaxHp}`;
   document.getElementById('arena-player-hp-bar').style.width = `${pPct}%`;
   document.getElementById('arena-combo-badge').textContent = `${state.battle.combo} COMBO`;
-  document.getElementById('arena-buff-badge').classList.toggle('hidden', state.battle.buffTurns <= 0);
+  const buffBadge = document.getElementById('arena-buff-badge');
+  if (buffBadge) {
+    buffBadge.classList.toggle('hidden', state.battle.buffTurns <= 0);
+    if (state.battle.buffTurns > 0) buffBadge.textContent = `🔥 1.5倍(残${state.battle.buffTurns})`;
+  }
+  const barrierBadge = document.getElementById('arena-barrier-badge');
+  if (barrierBadge) {
+    barrierBadge.classList.toggle('hidden', state.battle.barrierCount <= 0);
+    if (state.battle.barrierCount > 0) barrierBadge.textContent = `🛡️ バリア×${state.battle.barrierCount}`;
+  }
+  const counterBadge = document.getElementById('arena-counter-badge');
+  if (counterBadge) {
+    counterBadge.classList.toggle('hidden', !state.battle.counterActive);
+  }
+  const debuffBadge = document.getElementById('arena-debuff-badge');
+  if (debuffBadge) {
+    debuffBadge.classList.toggle('hidden', state.battle.debuffMs <= 0);
+    if (state.battle.debuffMs > 0) debuffBadge.textContent = `🌪️ 弱体 ${(state.battle.debuffMs / 1000).toFixed(0)}秒`;
+  }
+  const slowBadge = document.getElementById('arena-slow-badge');
+  if (slowBadge) {
+    slowBadge.classList.toggle('hidden', state.battle.slowMs <= 0);
+    if (state.battle.slowMs > 0) slowBadge.textContent = `⏱️ スロー ${(state.battle.slowMs / 1000).toFixed(0)}秒`;
+  }
 
   document.getElementById('arena-sp-text').textContent = `${spPct}%`;
   document.getElementById('arena-sp-bar').style.width = `${spPct}%`;

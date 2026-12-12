@@ -884,7 +884,12 @@
         <button onclick="setSkillModalFilter('unlocked')" id="skill-filter-unlocked" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">✨ 解放ずみ</button>
         <button onclick="setSkillModalFilter('damage')" id="skill-filter-damage" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⚔️ 大ダメージ</button>
         <button onclick="setSkillModalFilter('stun')" id="skill-filter-stun" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⏳ 足止め</button>
-        <button onclick="setSkillModalFilter('heal')" id="skill-filter-heal" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">💚 回復＆強化</button>
+        <button onclick="setSkillModalFilter('heal')" id="skill-filter-heal" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">💚 回復</button>
+        <button onclick="setSkillModalFilter('buff')" id="skill-filter-buff" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🔥 強化</button>
+        <button onclick="setSkillModalFilter('barrier')" id="skill-filter-barrier" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🛡️ 鉄壁バリア</button>
+        <button onclick="setSkillModalFilter('counter')" id="skill-filter-counter" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⚡ カウンター</button>
+        <button onclick="setSkillModalFilter('debuff')" id="skill-filter-debuff" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🌪️ 弱体化</button>
+        <button onclick="setSkillModalFilter('slow')" id="skill-filter-slow" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⏱️ スロー</button>
       </div>
 
       <!-- 47都道府県キャラクターカード一覧（上余白を確保してキャラが枠から飛び出す！） -->
@@ -1047,7 +1052,11 @@
               <span class="px-1.5 py-0.5 rounded bg-rose-700 text-amber-100 text-[9px] font-extrabold shrink-0">敵将</span>
               <div id="arena-boss-name" class="font-extrabold text-xs sm:text-sm text-amber-100 truncate">織田信長</div>
             </div>
-            <span id="arena-stun-badge" class="hidden px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold animate-pulse shrink-0">⏳ 封印中</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="arena-stun-badge" class="hidden px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold animate-pulse">⏳ 封印中</span>
+              <span id="arena-debuff-badge" class="hidden px-1.5 py-0.5 rounded bg-purple-400 text-slate-950 text-[9px] font-extrabold animate-pulse">🌪️ 弱体中</span>
+              <span id="arena-slow-badge" class="hidden px-1.5 py-0.5 rounded bg-teal-300 text-slate-950 text-[9px] font-extrabold animate-pulse">⏱️ スロー</span>
+            </div>
           </div>
           <div id="arena-boss-pop" class="text-[10px] font-bold text-amber-300/90 mb-1">👥 人口 約748万人　★★★★☆</div>
           <div class="mb-1.5">
@@ -1093,6 +1102,8 @@
             <div class="font-extrabold text-xs sm:text-sm text-sky-200 flex items-center gap-1 truncate">
               <span>🛡️</span> あなたの軍
               <span id="arena-buff-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[9px] font-extrabold">🔥 1.5倍!</span>
+              <span id="arena-barrier-badge" class="hidden px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[9px] font-extrabold">🛡️ バリア×2</span>
+              <span id="arena-counter-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[9px] font-extrabold animate-pulse">⚡ 反撃待機</span>
             </div>
             <div id="arena-combo-badge" class="text-[11px] font-extrabold text-amber-300 shrink-0">0 COMBO</div>
           </div>
@@ -1206,7 +1217,7 @@
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
-  <script src="main.js?v=3"></script>
-  <script src="battle.js?v=3"></script>
+  <script src="main.js?v=5"></script>
+  <script src="battle.js?v=5"></script>
 </body>
 </html>
