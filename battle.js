@@ -137,6 +137,17 @@ function getBattleAttackableIds() {
   return Array.from(set);
 }
 
+function toggleBattleRatioPanel() {
+  playSound('click');
+  const body = document.getElementById('battle-ratio-body');
+  const arrow = document.getElementById('ratio-toggle-arrow');
+  if (!body) return;
+  const isHidden = body.classList.toggle('hidden');
+  if (arrow) {
+    arrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+  }
+}
+
 function updateBattleRatioWidget() {
   const base = 47;
   const compared = state.battle.conquered.length;
@@ -151,12 +162,14 @@ function updateBattleRatioWidget() {
   const compEl = document.getElementById('ratio-compared-val');
   const pctEl = document.getElementById('ratio-percent-val');
   const wariEl = document.getElementById('ratio-wari-badge');
+  const summaryEl = document.getElementById('ratio-summary-badge');
   const formulaEl = document.getElementById('ratio-formula-text');
 
   if (baseEl) baseEl.textContent = String(base);
   if (compEl) compEl.textContent = String(compared);
   if (pctEl) pctEl.textContent = `${pctStr}%`;
   if (wariEl) wariEl.textContent = `約 ${wari.toFixed(1)} 割`;
+  if (summaryEl) summaryEl.textContent = `${pctStr}%（約 ${wari.toFixed(1)} 割）`;
   if (formulaEl) formulaEl.textContent = `${compared} ÷ ${base} ＝ ${decStr}（${pctStr}%）`;
 }
 
@@ -445,7 +458,7 @@ function updateBattleLevelButtons() {
     const active = state.battle.level === lv;
     const btn = document.getElementById(`btn-blv-${lv}`);
     if (btn) {
-      btn.className = `blv-btn game-btn-3d py-2 px-1 rounded-xl border-2 text-center transition ${
+      btn.className = `blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition ${
         active
           ? 'bg-gradient-to-b from-amber-400 to-amber-500 border-amber-200 text-slate-950 shadow-lg'
           : 'bg-slate-800/85 border-slate-600 text-slate-200 hover:bg-slate-700'

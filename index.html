@@ -212,7 +212,7 @@
         <div class="game-floating-pill px-1.5 py-1 rounded-2xl flex items-center gap-1" title="ホイールやドラッグでも地図を微調整できます">
           <button onclick="adjustMapZoom(0.8)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="拡大（スクロール上）">＋</button>
           <button onclick="adjustMapZoom(1.25)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="縮小（スクロール下）">－</button>
-          <button onclick="zoomToRegion(state.zoomRegion)" class="px-2 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] font-extrabold flex items-center justify-center" title="今の地方の表示位置に戻す">↺</button>
+          <button onclick="zoomToRegion('all')" class="px-2.5 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-[11px] font-extrabold flex items-center justify-center whitespace-nowrap" title="全国表示（初期位置）に戻す">ナチュラル</button>
         </div>
 
         <!-- 電子黒板モード専用ツールバー -->
@@ -660,39 +660,78 @@
       </div>
     </div>
 
-    <!-- ② 右下エリア（太平洋側の広大なスペース）：出陣ターゲット＆コマンドドック -->
-    <div id="battle-hud-right" class="hidden w-full p-3 lg:p-0 lg:w-[400px] xl:w-[450px] lg:absolute lg:bottom-3 lg:right-3 z-20 flex flex-col gap-3 pointer-events-auto">
+    <!-- ② 右側エリア（太平洋側のスペース）：割合トグル（右上）＋出陣ターゲット＆コマンドドック -->
+    <div id="battle-hud-right" class="hidden w-full p-3 lg:p-0 lg:w-[400px] xl:w-[445px] lg:absolute lg:top-3 lg:bottom-3 lg:right-3 lg:overflow-y-auto z-20 flex flex-col gap-2 pointer-events-auto">
 
-      <!-- 選択したおとなりの県（特大・出陣指令カード！） -->
-      <div id="battle-target-preview" class="hidden game-panel p-4 border-2 border-amber-400 bg-gradient-to-b from-amber-950/92 via-rose-950/88 to-slate-950/95 space-y-3 animate-gold-aura">
+      <!-- 右上：算数の「割合」メーター（トグル開閉式・初期は1行でスッキリ！） -->
+      <div id="battle-ratio-widget" class="hidden w-full shrink-0">
+        <div class="game-panel px-3 py-2 border border-amber-400/60 bg-slate-950/90 space-y-2">
+          <button type="button" onclick="toggleBattleRatioPanel()" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none">
+            <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>📐</span> 算数の「割合」メーター
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span id="ratio-summary-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold">
+                0%（約 0.0 割）
+              </span>
+              <span id="ratio-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200">▼</span>
+            </span>
+          </button>
+
+          <!-- トグルで開閉する詳細エリア -->
+          <div id="battle-ratio-body" class="hidden space-y-1.5 pt-1 border-t border-slate-700/80">
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-slate-600/80">
+                <div class="text-[9px] font-bold text-slate-300 leading-tight">もとになる数</div>
+                <div id="ratio-base-val" class="text-sm font-extrabold text-white mt-0.5">47</div>
+              </div>
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-sky-400/50">
+                <div class="text-[9px] font-bold text-sky-300 leading-tight">比べられる数</div>
+                <div id="ratio-compared-val" class="text-sm font-extrabold text-sky-200 mt-0.5">0</div>
+              </div>
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-amber-400/60">
+                <div class="text-[9px] font-bold text-amber-300 leading-tight">割合</div>
+                <div id="ratio-percent-val" class="text-sm font-extrabold text-amber-300 mt-0.5">0%</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 bg-black/40 rounded-lg py-1 px-2.5 border border-slate-700/80">
+              <span id="ratio-formula-text">0 ÷ 47 ＝ 0（0%）</span>
+              <span id="ratio-wari-badge" class="text-amber-200 font-extrabold">約 0.0 割</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選択したおとなりの県（出陣指令カード） -->
+      <div id="battle-target-preview" class="hidden game-panel p-3.5 border-2 border-amber-400 bg-gradient-to-b from-amber-950/92 via-rose-950/88 to-slate-950/95 space-y-2.5 animate-gold-aura shrink-0">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-300 px-3 py-0.5 rounded-full shadow">⚔️ 出陣ターゲット</span>
           <span id="preview-boss-stars" class="text-sm font-extrabold text-amber-300 tracking-wider">★★★☆☆</span>
         </div>
-        <div id="preview-danger-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl border text-center"></div>
-        <div class="flex items-center gap-3.5">
-          <div id="preview-boss-icon" class="w-24 h-24 sm:w-28 sm:h-28 -my-2 rounded-2xl bg-gradient-to-b from-rose-950/70 to-slate-950/90 border-2 border-amber-400/80 flex items-center justify-center text-5xl shadow-inner overflow-visible shrink-0">🏯</div>
+        <div id="preview-danger-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-xl border text-center"></div>
+        <div class="flex items-center gap-3">
+          <div id="preview-boss-icon" class="w-20 h-20 sm:w-24 sm:h-24 -my-1 rounded-2xl bg-gradient-to-b from-rose-950/70 to-slate-950/90 border-2 border-amber-400/80 flex items-center justify-center text-5xl shadow-inner overflow-visible shrink-0">🏯</div>
           <div class="flex-1 min-w-0 space-y-0.5">
-            <div id="preview-pref-name" class="text-lg sm:text-xl font-extrabold text-white truncate">愛知県</div>
-            <div id="preview-boss-name" class="text-sm font-extrabold text-rose-400">BOSS：織田信長</div>
-            <div id="preview-boss-stats" class="text-xs font-bold text-amber-200/95">👥 人口 約748万人 ／ ❤️ HP 640</div>
+            <div id="preview-pref-name" class="text-base sm:text-lg font-extrabold text-white truncate">愛知県</div>
+            <div id="preview-boss-name" class="text-xs sm:text-sm font-extrabold text-rose-400">BOSS：織田信長</div>
+            <div id="preview-boss-stats" class="text-[11px] font-bold text-amber-200/95 leading-snug">👥 人口 約748万人 ／ ❤️ HP 640</div>
           </div>
         </div>
-        <div id="preview-boss-skill-tag" class="text-xs font-extrabold text-amber-200 bg-black/45 px-3 py-2 rounded-xl border border-amber-500/45"></div>
-        <button onclick="startBattleMatch()" class="game-btn-3d w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-extrabold text-base sm:text-lg tracking-wider border-2 border-amber-200 shadow-xl">
+        <div id="preview-boss-skill-tag" class="text-xs font-extrabold text-amber-200 bg-black/45 px-2.5 py-1.5 rounded-xl border border-amber-500/45"></div>
+        <button onclick="startBattleMatch()" class="game-btn-3d w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-extrabold text-sm sm:text-base tracking-wider border-2 border-amber-200 shadow-xl">
           ⚔️ 合戦開始！（タイピング勝負）
         </button>
       </div>
 
       <!-- ターゲット未選択時の出陣待機ガイド（本拠地決定後のみ表示） -->
-      <div id="battle-target-empty" class="hidden game-panel p-4 border-amber-400/50 text-center space-y-1.5">
+      <div id="battle-target-empty" class="hidden game-panel p-3.5 border-amber-400/50 text-center space-y-1 shrink-0">
         <div class="text-2xl">🎯</div>
         <div class="text-sm font-extrabold text-amber-200">攻め込む県を地図からえらぼう！</div>
         <p class="text-xs text-slate-300 font-bold">黄色く光っている「おとなりの県」をタップすると敵将があらわれるよ！</p>
       </div>
 
       <!-- そうび中の必殺技ドック -->
-      <div class="game-panel p-4 space-y-2.5 game-hud-glow">
+      <div class="game-panel p-3.5 space-y-2 game-hud-glow shrink-0">
         <div class="flex items-center justify-between">
           <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
             <span>💥</span> そうび中の必殺技
@@ -700,83 +739,48 @@
           <span id="battle-skill-count" class="text-xs text-sky-300 font-extrabold">0 / 47 解放</span>
         </div>
 
-        <div id="equipped-skill-card" onclick="openBattleSkillModal()" class="cursor-pointer hover:bg-amber-500/25 transition rounded-xl p-3 bg-amber-500/15 border border-amber-400/50 space-y-1.5">
+        <div id="equipped-skill-card" onclick="openBattleSkillModal()" class="cursor-pointer hover:bg-amber-500/25 transition rounded-xl p-2.5 bg-amber-500/15 border border-amber-400/50 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-extrabold text-sm sm:text-base text-amber-200 flex items-center gap-2 min-w-0">
-              <div id="eq-skill-icon" class="w-10 h-10 rounded-xl bg-slate-900/90 border border-amber-400/60 flex items-center justify-center text-2xl overflow-hidden shrink-0">⚡</div>
+            <div class="font-extrabold text-sm text-amber-200 flex items-center gap-2 min-w-0">
+              <div id="eq-skill-icon" class="w-9 h-9 rounded-xl bg-slate-900/90 border border-amber-400/60 flex items-center justify-center text-xl overflow-hidden shrink-0">⚡</div>
               <span id="eq-skill-name" class="truncate">はじめの必殺技</span>
             </div>
-            <span id="eq-skill-type-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">大ダメージ</span>
+            <span id="eq-skill-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">大ダメージ</span>
           </div>
-          <div id="eq-skill-owner" class="text-xs text-amber-100/85 font-bold"></div>
-          <div id="eq-skill-desc" class="text-xs text-slate-300"></div>
+          <div id="eq-skill-owner" class="text-[11px] text-amber-100/85 font-bold"></div>
+          <div id="eq-skill-desc" class="text-[11px] text-slate-300"></div>
         </div>
 
-        <button onclick="openBattleSkillModal()" class="game-btn-3d w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-xs sm:text-sm border-2 border-amber-100 flex items-center justify-center gap-2">
+        <button onclick="openBattleSkillModal()" class="game-btn-3d w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-xs border-2 border-amber-100 flex items-center justify-center gap-2">
           <span>📜</span><span>武将・必殺技一覧からえらぶ</span>
         </button>
       </div>
 
-      <!-- タイピングレベル切替ドック -->
-      <div class="game-panel p-4 space-y-2.5">
+      <!-- タイピングレベル切替ドック（コンパクト版） -->
+      <div class="game-panel p-2.5 space-y-1.5 shrink-0">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+          <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1">
             <span>⌨️</span> タイピングレベル
           </h3>
-          <span class="text-[10px] sm:text-[11px] font-extrabold text-rose-200 bg-rose-600/45 border border-rose-400/60 px-2.5 py-0.5 rounded-full">人口が多い県ほど強い！</span>
+          <span class="text-[10px] font-extrabold text-rose-200 bg-rose-600/45 border border-rose-400/60 px-2 py-0.5 rounded-full">人口が多い県ほど強い！</span>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="setBattleLevel(1)" id="btn-blv-1" class="blv-btn game-btn-3d py-2 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-sm font-extrabold">Lv.1</div>
-            <div class="text-[11px] opacity-90">単語</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="setBattleLevel(1)" id="btn-blv-1" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+            <div class="text-xs font-extrabold">Lv.1</div>
+            <div class="text-[10px] opacity-90">単語</div>
           </button>
-          <button onclick="setBattleLevel(2)" id="btn-blv-2" class="blv-btn game-btn-3d py-2 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-sm font-extrabold">Lv.2</div>
-            <div class="text-[11px] opacity-90">短文</div>
+          <button onclick="setBattleLevel(2)" id="btn-blv-2" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+            <div class="text-xs font-extrabold">Lv.2</div>
+            <div class="text-[10px] opacity-90">短文</div>
           </button>
-          <button onclick="setBattleLevel(3)" id="btn-blv-3" class="blv-btn game-btn-3d py-2 px-1 rounded-xl border-2 text-center transition">
-            <div class="text-sm font-extrabold">Lv.3</div>
-            <div class="text-[11px] opacity-90">長文</div>
+          <button onclick="setBattleLevel(3)" id="btn-blv-3" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+            <div class="text-xs font-extrabold">Lv.3</div>
+            <div class="text-[10px] opacity-90">長文</div>
           </button>
         </div>
-        <p id="battle-level-desc" class="text-[11px] sm:text-xs text-slate-300 bg-black/40 rounded-xl p-2.5 border border-slate-700 font-bold leading-snug">
+        <p id="battle-level-desc" class="text-[10px] text-slate-300 bg-black/40 rounded-lg px-2 py-1.5 border border-slate-700 font-bold leading-snug">
           県名・県庁所在地・特産品・名所・偉人・おとなりの県の単語で攻撃しよう！
         </p>
-      </div>
-    </div>
-
-    <!-- ③ 右上端っこ（算数プチ要素）：日本統一の「割合」チェック -->
-    <div id="battle-ratio-widget" class="hidden w-full px-3 pb-3 lg:p-0 lg:w-[275px] xl:w-[300px] lg:absolute lg:top-3 lg:right-3 z-20 pointer-events-auto">
-      <div class="game-panel px-3 py-2.5 border border-amber-400/60 bg-slate-950/88 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-amber-300 flex items-center gap-1">
-            <span>📐</span> 算数の「割合」メーター
-          </span>
-          <span id="ratio-wari-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold">
-            約 0.0 割
-          </span>
-        </div>
-
-        <!-- 3つの表示：もとになる数・比べられる数・割合 -->
-        <div class="grid grid-cols-3 gap-1.5 text-center">
-          <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-slate-600/80">
-            <div class="text-[9px] font-bold text-slate-300 leading-tight">もとになる数</div>
-            <div id="ratio-base-val" class="text-sm font-extrabold text-white mt-0.5">47</div>
-          </div>
-          <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-sky-400/50">
-            <div class="text-[9px] font-bold text-sky-300 leading-tight">比べられる数</div>
-            <div id="ratio-compared-val" class="text-sm font-extrabold text-sky-200 mt-0.5">0</div>
-          </div>
-          <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-amber-400/60">
-            <div class="text-[9px] font-bold text-amber-300 leading-tight">割合</div>
-            <div id="ratio-percent-val" class="text-sm font-extrabold text-amber-300 mt-0.5">0%</div>
-          </div>
-        </div>
-
-        <!-- 算数の式（比べられる数 ÷ もとになる数 ＝ 割合） -->
-        <div class="text-center text-[10px] font-bold text-slate-300 bg-black/40 rounded-lg py-1 px-2 border border-slate-700/80">
-          <span id="ratio-formula-text">0 ÷ 47 ＝ 0（0%）</span>
-        </div>
       </div>
     </div>
   </main>
