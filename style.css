@@ -274,29 +274,20 @@ body {
 }
 
 
-/* 天下統一後：日本地図全体を囲う薄い線の光る呼吸エフェクト */
-@keyframes tenkaAuraBreathe {
-  0%, 100% {
-    opacity: 0.12;
-    filter: drop-shadow(0 0 4px rgba(253, 224, 71, 0.3));
+/* 天下統一後：日本列島全体を薄い金色の線で囲い、イージーイーズで段々光って段々消えるエフェクト */
+@keyframes tenkaOutlineEase {
+  0% {
+    opacity: 0;
   }
   50% {
-    opacity: 0.85;
-    filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 26px rgba(251, 191, 36, 0.6));
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
   }
 }
-.tenka-aura-pulse {
-  animation: tenkaAuraBreathe 4.2s ease-in-out infinite;
-}
-
-@keyframes tenkaMapGlow {
-  0%, 100% {
-    filter: url(#island-shadow) drop-shadow(0 0 3px rgba(253, 224, 71, 0.15));
-  }
-  50% {
-    filter: url(#island-shadow) drop-shadow(0 0 12px rgba(253, 224, 71, 0.65));
-  }
-}
-.tenka-map-glow {
-  animation: tenkaMapGlow 4.2s ease-in-out infinite;
+.tenka-outline-breathe {
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.65));
+  animation: tenkaOutlineEase 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  will-change: opacity;
 }

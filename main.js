@@ -61,7 +61,7 @@ const mapPanZoom = {
 const TRICKY_IDS = ['tottori', 'shimane', 'ibaraki', 'ehime', 'niigata', 'gifu', 'shiga', 'gunma', 'tochigi', 'fukui', 'fukushima', 'fukuoka'];
 
 const PREFECTURES = [
-  { code: 1, id: 'hokkaido', name: '北海道', short: '北海道', kana: 'ほっかいどう', capital: '札幌', pop: 509, region: 'hokkaido', icon: '🐮', specialty: 'じゃがいも・酪農', trivia: '日本でいちばん面積が広く、おいしい農産物や海の幸がいっぱい！', kanjiTip: '「北」の書き順に気をつけよう。道は1つだけだよ。', neighbors: ['aomori'], labelOffset: { x: 18, y: -6 } },
+  { code: 1, id: 'hokkaido', name: '北海道', short: '北海道', kana: 'ほっかいどう', capital: '札幌', pop: 509, region: 'hokkaido', icon: '🐮', specialty: 'じゃがいも・酪農', trivia: '日本でいちばん面積が広く、おいしい農産物や海の幸がいっぱい！', kanjiTip: '「北」の書き順に気をつけよう。道は1つだけだよ。', neighbors: ['aomori'], labelOffset: { x: -32, y: 8 } },
   { code: 2, id: 'aomori', name: '青森県', short: '青森', kana: 'あおもりけん', capital: '青森', pop: 118, region: 'tohoku', icon: '🍎', specialty: 'りんご・ねぶた祭', trivia: '本州のいちばん北にあり、りんごの生産量が日本一！', kanjiTip: '「森」は木が3つ。', neighbors: ['hokkaido', 'akita', 'iwate'], labelOffset: { x: 0, y: 6 } },
   { code: 5, id: 'akita', name: '秋田県', short: '秋田', kana: 'あきたけん', capital: '秋田', pop: 91, region: 'tohoku', icon: '👹', specialty: 'あきたこまち・なまはげ', trivia: '日本海に面していて、おいしいお米や「なまはげ」が有名だよ。', kanjiTip: '「秋」と「田」で覚えやすいね。', neighbors: ['aomori', 'iwate', 'yamagata', 'miyagi'] },
   { code: 3, id: 'iwate', name: '岩手県', short: '岩手', kana: 'いわてけん', capital: '盛岡', pop: 116, region: 'tohoku', icon: '🍜', specialty: 'わんこそば・平泉', trivia: '北海道のつぎに面積が広い県！世界遺産の平泉があるよ。', kanjiTip: '「岩」は山の下に石。', neighbors: ['aomori', 'akita', 'miyagi'] },
@@ -799,12 +799,25 @@ function renderMap() {
   document.getElementById('legend-battle').classList.toggle('hidden', state.mode !== 'battle');
 
   const isTenkaUnified = state.mode === 'battle' && state.battle.conquered.length >= 47;
-  const tenkaAuraLayer = document.getElementById('tenka-aura-layer');
-  if (tenkaAuraLayer) {
-    tenkaAuraLayer.classList.toggle('hidden', !isTenkaUnified);
-  }
-  if (prefLayer) {
-    prefLayer.classList.toggle('tenka-map-glow', isTenkaUnified);
+  const tenkaOutlineLayer = document.getElementById('tenka-outline-layer');
+  if (tenkaOutlineLayer) {
+    tenkaOutlineLayer.classList.toggle('hidden', !isTenkaUnified);
+    if (isTenkaUnified && tenkaOutlineLayer.children.length === 0 && prefLayer) {
+      // 日本列島全体のシェイプを複製し、塗りなし・薄い金色の発光ラインを作成
+      prefLayer.querySelectorAll('.pref-group').forEach(g => {
+        const cloneG = g.cloneNode(true);
+        cloneG.removeAttribute('id');
+        cloneG.removeAttribute('class');
+        cloneG.querySelectorAll('.pref-shape').forEach(s => {
+          s.removeAttribute('class');
+          s.setAttribute('fill', 'none');
+          s.setAttribute('stroke', '#fef08a');
+          s.setAttribute('stroke-width', '2.0');
+          s.setAttribute('stroke-linejoin', 'round');
+        });
+        tenkaOutlineLayer.appendChild(cloneG);
+      });
+    }
   }
 }
 
