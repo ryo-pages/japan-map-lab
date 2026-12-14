@@ -16,8 +16,8 @@ const SKILL_TYPE_INFO = {
   stun:    { label: '⏳ 足止め',     badgeClass: 'bg-cyan-100 text-cyan-800',       desc: '敵の攻撃ゲージを0にして7秒間動きを止める！' },
   heal:    { label: '💚 回復',       badgeClass: 'bg-emerald-100 text-emerald-800', desc: '自軍の体力を最大HPの45%回復する！' },
   buff:    { label: '🔥 強化',       badgeClass: 'bg-orange-100 text-orange-800',   desc: '次の3問、タイピングの攻撃力が1.5倍になる！' },
-  barrier: { label: '🛡️ 鉄壁バリア', badgeClass: 'bg-sky-100 text-sky-800',         desc: '敵の攻撃を2回完全に防ぐ鉄壁バリアを張る！' },
-  counter: { label: '⚡ カウンター', badgeClass: 'bg-amber-100 text-amber-800',     desc: '次の敵の攻撃を無効化して倍返しする！' },
+  barrier: { label: '🛡️ 鉄壁バリア', badgeClass: 'bg-sky-100 text-sky-800',         desc: '敵の攻撃を1回完全に防ぐ！（最大2回まで貯められる）' },
+  counter: { label: '⚡ カウンター', badgeClass: 'bg-amber-100 text-amber-800',     desc: '次の敵の攻撃を無効化して跳ね返す！' },
   debuff:  { label: '🌪️ 弱体化',     badgeClass: 'bg-purple-100 text-purple-800',   desc: '15秒間、敵の攻撃力を半分にする！' },
   slow:    { label: '⏱️ スロー',     badgeClass: 'bg-teal-100 text-teal-800',       desc: '15秒間、敵の攻撃ゲージの速さを半分にする！' }
 };
@@ -108,13 +108,13 @@ function getBattleBossStats(prefId, level = 1) {
   // スタート時（1〜5県制圧）を警戒Lv.1とし、5県制圧ごとに1段階アップ（46県制圧で最大Lv.10）
   const conqCount = Math.max(0, state.battle.conquered.length - 1);
   const alertLevel = Math.min(10, Math.floor(conqCount / 5) + 1);
-  const alertHpMult = 1 + (alertLevel - 1) * 0.08;
-  const alertAtkMult = 1 + (alertLevel - 1) * 0.22;
+  const alertHpMult = 1 + (alertLevel - 1) * 0.06;
+  const alertAtkMult = 1 + (alertLevel - 1) * 0.10;
 
-  const baseHp = 320 + pop * 0.95;
+  const baseHp = 300 + pop * 0.55;
   const maxHp = Math.max(100, Math.round((baseHp * lvMult * alertHpMult * diff.hpMult) / 10) * 10);
 
-  const baseAtk = 26 + Math.sqrt(pop) * 1.45;
+  const baseAtk = 22 + Math.sqrt(pop) * 1.05;
   const atkDmg = Math.max(8, Math.round(baseAtk * alertAtkMult * diff.atkMult));
 
   let rank = 1;
@@ -197,6 +197,10 @@ function initBattlePanelUI() {
   const selectBanner = document.getElementById('battle-select-banner');
   if (selectBanner) {
     selectBanner.classList.toggle('hidden', count > 0 || state.mode !== 'battle');
+  }
+  const tenkaBanner = document.getElementById('battle-tenka-banner');
+  if (tenkaBanner) {
+    tenkaBanner.classList.toggle('hidden', count < 47 || state.mode !== 'battle');
   }
 
   document.getElementById('battle-conquest-badge').textContent = `${count} / 47 制圧`;
@@ -1251,13 +1255,13 @@ function startBattleMatch() {
       if (state.battle.counterActive) {
         state.battle.counterActive = false;
         const curArmy = getPlayerArmyStats();
-        const counterDmg = Math.max(Math.round(80 * curArmy.atkMult), Math.round(rawDmg * 1.8));
+        const counterDmg = Math.min(Math.round(85 * curArmy.atkMult), Math.max(Math.round(50 * curArmy.atkMult), Math.round(rawDmg * 1.0)));
         state.battle.enemyHp = Math.max(0, state.battle.enemyHp - counterDmg);
         playSound('fanfare');
         BattleFX.play('counter');
         triggerArenaAnim('arena-player-sprite', 'animate-lunge-player');
         triggerArenaAnim('arena-enemy-sprite', 'animate-battle-hit');
-        spawnDamagePopup('enemy', `倍返し -${counterDmg}!!`, 'text-amber-300');
+        spawnDamagePopup('enemy', `反撃 -${counterDmg}!`, 'text-amber-300');
         document.getElementById('arena-log').textContent = `⚡ カウンター炸裂！${bd.boss}の攻撃を跳ね返し ${counterDmg} ダメージ！`;
         updateArenaHUD();
         if (state.battle.enemyHp <= 0) {
@@ -1377,8 +1381,8 @@ function handleBattleKeyInput(ch) {
       if (state.battle.buffTurns > 0) state.battle.buffTurns--;
 
       state.battle.enemyHp = Math.max(0, state.battle.enemyHp - dmg);
-      const baseSpGain = state.battle.level === 1 ? 24 : 32;
-      state.battle.sp = Math.min(100, state.battle.sp + baseSpGain + army.spBonus);
+      // 5問クリアでちょうど100%になるように1問あたり+20%
+      state.battle.sp = Math.min(100, state.battle.sp + 20);
 
       playSound('correct');
       triggerArenaAnim('arena-player-sprite', 'animate-lunge-player');
@@ -1438,9 +1442,9 @@ function triggerSpecialSkill() {
     effText = '🔥 パワーアップ！次の3問は攻撃力1.5倍！';
     spawnDamagePopup('player', '🔥 攻撃1.5倍!', 'text-orange-300');
   } else if (eqData.skillType === 'barrier') {
-    state.battle.barrierCount = Math.min(3, state.battle.barrierCount + 2);
-    effText = `🛡️ 鉄壁バリア展開！敵の攻撃を ${state.battle.barrierCount} 回完全に防ぐ！`;
-    spawnDamagePopup('player', '🛡️ バリア!', 'text-sky-300');
+    state.battle.barrierCount = Math.min(2, state.battle.barrierCount + 1);
+    effText = `🛡️ 鉄壁バリア展開！敵の攻撃を防ぐ（現在 ${state.battle.barrierCount} 回分／最大2回）`;
+    spawnDamagePopup('player', `🛡️ バリア×${state.battle.barrierCount}`, 'text-sky-300');
   } else if (eqData.skillType === 'counter') {
     state.battle.counterActive = true;
     effText = '⚡ カウンター待機！次の敵の攻撃を無効化して倍返し！';
@@ -1572,10 +1576,12 @@ function finishBattleMatch(won) {
   const rewardBox = document.getElementById('arena-res-reward');
   const retryBtn = document.getElementById('btn-arena-retry');
 
+  let justUnified = false;
   if (won) {
     playSound('fanfare');
     const isNew = !state.battle.conquered.includes(targetId);
     const beforeArmy = getPlayerArmyStats();
+    justUnified = isNew && state.battle.conquered.length === 46;
     if (isNew) {
       state.battle.conquered.push(targetId);
       saveData();
@@ -1618,6 +1624,14 @@ function finishBattleMatch(won) {
   }
 
   resOverlay.classList.remove('hidden');
+  if (won && typeof justUnified !== 'undefined' && justUnified) {
+    setTimeout(() => {
+      document.getElementById('battle-arena-modal').classList.add('hidden');
+      initBattlePanelUI();
+      renderMap();
+      openTenkaCelebrationModal();
+    }, 900);
+  }
 }
 
 function retreatBattle() {
@@ -1694,4 +1708,139 @@ if (mobileInputEl) {
       e.target.value = '';
     }
   });
+}
+
+
+// =========================================================================
+// 6. 天下統一 盛大お祝いモーダル＆花吹雪（桜・金紙吹雪）アニメーション
+// =========================================================================
+const TenkaConfetti = {
+  canvas: null,
+  ctx: null,
+  pieces: [],
+  rafId: null,
+  active: false,
+  start() {
+    this.canvas = document.getElementById('tenka-confetti-canvas');
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    this.active = true;
+    this.pieces = [];
+    const colors = ['#fde047', '#fbbf24', '#f472b6', '#fbcfe8', '#38bdf8', '#34d399', '#ffffff'];
+    for (let i = 0; i < 120; i++) {
+      this.pieces.push({
+        x: Math.random() * this.canvas.width,
+        y: Math.random() * this.canvas.height - this.canvas.height,
+        w: 7 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: 1.8 + Math.random() * 3.0,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        color: colors[i % colors.length],
+        isPetal: i % 3 === 0
+      });
+    }
+    if (!this.rafId) this.loop();
+  },
+  resize() {
+    if (!this.canvas) return;
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+  },
+  stop() {
+    this.active = false;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.ctx && this.canvas) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  },
+  loop() {
+    if (!this.active || !this.ctx || !this.canvas) {
+      this.rafId = null;
+      return;
+    }
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    this.pieces.forEach(p => {
+      p.x += p.vx + Math.sin(p.y * 0.02) * 0.8;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > h + 20) {
+        p.y = -20;
+        p.x = Math.random() * w;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.isPetal) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.w * 0.65, p.h * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    });
+
+    this.rafId = requestAnimationFrame(() => this.loop());
+  }
+};
+
+function openTenkaCelebrationModal() {
+  const modal = document.getElementById('tenka-celebration-modal');
+  if (!modal) return;
+
+  const originId = state.battle.originPrefId || state.battle.conquered[0] || 'tokyo';
+  const eqId = state.battle.equippedSkillId || originId;
+  const charIds = originId === eqId ? [originId] : [originId, eqId];
+
+  const stage = document.getElementById('tenka-chars-stage');
+  if (stage) {
+    stage.innerHTML = '';
+    charIds.forEach((cid, idx) => {
+      const p = PREFECTURES.find(item => item.id === cid);
+      const bd = BATTLE_DATA[cid];
+      if (!p || !bd) return;
+      const roleLabel = charIds.length === 1
+        ? '🏠 本拠地 ＆ ⚡ 相棒'
+        : (idx === 0 ? '🏠 本拠地の代表' : '⚡ そうび中の相棒');
+
+      const card = document.createElement('div');
+      card.className = 'flex flex-col items-center gap-1';
+      card.innerHTML = `
+        <div class="tenka-char-img w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center text-8xl drop-shadow-[0_14px_22px_rgba(0,0,0,0.9)] animate-char-idle"></div>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[10px] font-extrabold">${roleLabel}</span>
+        <div class="text-sm sm:text-base font-extrabold text-white">${p.name}・${bd.boss}</div>
+      `;
+      renderCharVisual(card.querySelector('.tenka-char-img'), cid, bd.bossIcon, 'w-full h-full object-contain scale-110');
+      stage.appendChild(card);
+    });
+  }
+
+  const army = getPlayerArmyStats();
+  const diffCfg = getBattleDifficultyConfig();
+  const popEl = document.getElementById('tenka-total-pop');
+  if (popEl) popEl.textContent = `${army.totalPop.toLocaleString()}万人`;
+  const modeEl = document.getElementById('tenka-clear-mode');
+  if (modeEl) modeEl.textContent = `${diffCfg.label} / Lv.${state.battle.level}`;
+
+  playSound('fanfare');
+  modal.classList.remove('hidden');
+  TenkaConfetti.start();
+}
+
+function closeTenkaCelebrationModal() {
+  playSound('click');
+  TenkaConfetti.stop();
+  const modal = document.getElementById('tenka-celebration-modal');
+  if (modal) modal.classList.add('hidden');
 }

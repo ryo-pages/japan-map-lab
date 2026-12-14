@@ -235,6 +235,13 @@
         </div>
       </div>
 
+      <!-- 天下統一達成バッジ（画面中央上部・沖縄県と重ならない最上部中央） -->
+      <div id="battle-tenka-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+        <button type="button" onclick="openTenkaCelebrationModal()" title="クリックでお祝い画面をもういちど見る" class="game-btn-3d px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 border-2 border-amber-100 text-slate-950 font-extrabold text-sm sm:text-base tracking-[0.2em] shadow-[0_0_24px_rgba(251,191,36,0.75)] flex items-center gap-2 whitespace-nowrap">
+          <span>👑</span><span>天下統一</span><span>👑</span>
+        </button>
+      </div>
+
       <!-- 陣取りバトル初期画面：自分の都道府県を選ぶ案内バナー -->
       <div id="battle-select-banner" class="hidden absolute top-16 left-3 right-3 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(640px,90%)] z-30 bg-gradient-to-r from-amber-600/95 via-rose-700/95 to-slate-900/95 backdrop-blur-md border-2 border-amber-300 text-white px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-2xl animate-gold-aura">
         <div class="flex items-center gap-3">
@@ -1225,11 +1232,68 @@
     </div>
   </div>
 
+  <!-- ==================== 天下統一 盛大お祝いモーダル（花吹雪＆相棒キャラ） ==================== -->
+  <div id="tenka-celebration-modal" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-[70] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <!-- 全画面 花吹雪・紙吹雪Canvas -->
+    <canvas id="tenka-confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <div class="relative z-20 max-w-2xl w-full my-auto">
+      <!-- 背後の特大黄金オーラ -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[90vw] h-[90vw] max-w-[520px] max-h-[520px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.45)_0%,rgba(244,114,182,0.22)_45%,transparent_72%)]"></div>
+
+      <div class="game-panel relative overflow-visible w-full px-5 sm:px-8 py-6 border-[3px] border-amber-300 shadow-[0_0_60px_rgba(251,191,36,0.45)] text-center space-y-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold tracking-widest shadow">
+            <span>🌸</span><span>47都道府県 完全制覇</span><span>🌸</span>
+          </div>
+          <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 via-amber-300 to-amber-500 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)] pt-1">
+            👑 天下統一 👑
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-100 font-bold">
+            日本全国すべての都道府県を制圧した！おめでとう！！
+          </p>
+        </div>
+
+        <!-- 一緒に戦ってきたキャラクター並び（本拠地＆そうび中相棒） -->
+        <div id="tenka-chars-stage" class="flex items-end justify-center gap-3 sm:gap-6 py-2 min-h-[190px] sm:min-h-[230px]">
+          <!-- JSで動的描画 -->
+        </div>
+
+        <!-- 達成記録サマリー -->
+        <div class="grid grid-cols-3 gap-2 bg-black/55 rounded-2xl p-3 border border-amber-400/50 text-center">
+          <div>
+            <div class="text-[10px] font-bold text-amber-300">制圧都道府県</div>
+            <div class="text-base sm:text-lg font-extrabold text-white mt-0.5">47 / 47</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-sky-300">最終総兵力</div>
+            <div id="tenka-total-pop" class="text-base sm:text-lg font-extrabold text-white mt-0.5">12,500万人</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-emerald-300">最終クリア設定</div>
+            <div id="tenka-clear-mode" class="text-xs sm:text-sm font-extrabold text-emerald-200 mt-1">🔥 ふつう / Lv.1</div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-200 font-bold leading-relaxed">
+          これからは全国どの都道府県とも自由に再戦できるよ！<br>
+          別の難易度やタイピングレベルでも、ぜひ挑戦してみてね！
+        </p>
+
+        <div class="flex flex-wrap gap-3 justify-center pt-1">
+          <button type="button" onclick="closeTenkaCelebrationModal()" class="game-btn-3d px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-base border-2 border-amber-100 shadow-xl">
+            🗺️ 統一した日本地図を見る！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- トースト通知エリア -->
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
-  <script src="main.js?v=6"></script>
-  <script src="battle.js?v=6"></script>
+  <script src="main.js?v=7"></script>
+  <script src="battle.js?v=8"></script>
 </body>
 </html>

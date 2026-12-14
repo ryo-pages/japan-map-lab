@@ -1410,6 +1410,8 @@ function switchMode(mode) {
     document.getElementById('battle-ratio-widget').classList.add('hidden');
     const selectBanner = document.getElementById('battle-select-banner');
     if (selectBanner) selectBanner.classList.add('hidden');
+    const tenkaBanner = document.getElementById('battle-tenka-banner');
+    if (tenkaBanner) tenkaBanner.classList.add('hidden');
 
     ['explore', 'quiz', 'board', 'blank'].forEach(m => {
       const panel = document.getElementById(`panel-${m}`);
