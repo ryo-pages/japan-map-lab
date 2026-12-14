@@ -111,14 +111,41 @@ const PREFECTURES = [
 ];
 
 const TERRAIN_FEATURES = [
-  { type: 'river', name: '石狩川', refs: ['hokkaido'], dx: -25, dy: -5 },
-  { type: 'mountain', name: '奥羽山脈', refs: ['iwate', 'akita'], dx: 0, dy: 5 },
-  { type: 'river', name: '信濃川', refs: ['niigata'], dx: 0, dy: 0 },
-  { type: 'river', name: '利根川', refs: ['ibaraki', 'chiba'], dx: -5, dy: 0 },
-  { type: 'mountain', name: '日本アルプス', refs: ['nagano', 'gifu'], dx: 0, dy: 0 },
-  { type: 'mountain', name: '中国山地', refs: ['shimane', 'hiroshima'], dx: 5, dy: 0 },
-  { type: 'mountain', name: '四国山地', refs: ['ehime', 'kochi'], dx: 5, dy: 0 },
-  { type: 'mountain', name: '九州山地', refs: ['kumamoto', 'miyazaki'], dx: 0, dy: 0 }
+  // ⛰️ 主な山脈・山地（小5社会・国土の地形）
+  { id: 'hidaka', type: 'mountain', name: '日高山脈', kana: 'ひだかさんみゃく', refs: ['hokkaido'], dx: 18, dy: 28,
+    desc: '北海道の中央から南へつづくけわしい山脈。豊かな自然がのこっているよ。' },
+  { id: 'ou', type: 'mountain', name: '奥羽山脈', kana: 'おううさんみゃく', refs: ['iwate', 'akita'], dx: 0, dy: 5,
+    desc: '東北地方の真ん中を南北に走る日本一長い山脈。日本海側と太平洋側の気候を分けるよ。' },
+  { id: 'echigo', type: 'mountain', name: '越後山脈', kana: 'えちごさんみゃく', refs: ['niigata', 'fukushima', 'gunma'], dx: 0, dy: 4,
+    desc: '新潟県と福島・群馬県のさかいにある山脈。冬は北西の季節風がぶつかり大雪がふるよ。' },
+  { id: 'hida', type: 'mountain', name: '飛騨山脈(北アルプス)', kana: 'ひださんみゃく', refs: ['toyama', 'nagano', 'gifu'], dx: -4, dy: -10,
+    desc: '3000m級の山々がつらなる「日本アルプス」の北側。立山や穂高岳が有名だよ。' },
+  { id: 'kiso_akaishi', type: 'mountain', name: '木曽・赤石山脈', kana: 'きそ・あかいしさんみゃく', refs: ['nagano', 'yamanashi', 'shizuoka'], dx: -2, dy: 8,
+    desc: '日本アルプスの中央（木曽山脈）と南（赤石山脈）。「日本の屋根」と呼ばれる高い山々だよ。' },
+  { id: 'chugoku_m', type: 'mountain', name: '中国山地', kana: 'ちゅうごくさんち', refs: ['shimane', 'hiroshima'], dx: 5, dy: 0,
+    desc: '中国地方の中央を東西に走るなだらかな山地。北の山陰と南の山陽で気候がちがうよ。' },
+  { id: 'shikoku_m', type: 'mountain', name: '四国山地', kana: 'しこくさんち', refs: ['ehime', 'kochi'], dx: 5, dy: 0,
+    desc: '四国の中央を東西に走る山地。南側（高知）は夏に雨が多く、北側（瀬戸内）は雨が少なめだよ。' },
+  { id: 'kyushu_m', type: 'mountain', name: '九州山地', kana: 'きゅうしゅうさんち', refs: ['kumamoto', 'miyazaki'], dx: 0, dy: 0,
+    desc: '九州の中央部を走る山地。近くには阿蘇山などの火山もあり、豊かな森が広がっているよ。' },
+
+  // 〰️ 主な川（小5社会・国土の地形）
+  { id: 'ishikari', type: 'river', name: '石狩川', kana: 'いしかりがわ', refs: ['hokkaido'], dx: -22, dy: -6,
+    desc: '北海道でいちばん長く、全国3位の長さの川。下流には稲作がさかんな石狩平野が広がるよ。' },
+  { id: 'kitakami', type: 'river', name: '北上川', kana: 'きたかみがわ', refs: ['iwate', 'miyagi'], dx: 12, dy: 0,
+    desc: '東北地方でいちばん長い川。岩手県から宮城県を通って太平洋へそそぐよ。' },
+  { id: 'mogami', type: 'river', name: '最上川', kana: 'もがみがわ', refs: ['yamagata'], dx: -8, dy: 2,
+    desc: '山形県を流れて日本海へそそぐ川。下流の庄内平野はおいしいお米の産地だよ。' },
+  { id: 'shinano', type: 'river', name: '信濃川', kana: 'しなのがわ', refs: ['niigata'], dx: -6, dy: 12,
+    desc: '長さ367kmで日本一長い川！長野県（千曲川）から新潟県を通り、越後平野をつくっているよ。' },
+  { id: 'tone', type: 'river', name: '利根川', kana: 'とねがわ', refs: ['ibaraki', 'chiba'], dx: -8, dy: -4,
+    desc: '川に水が集まる面積（流域面積）が日本一！関東平野を流れ、首都圏の水がめになっているよ。' },
+  { id: 'kiso_r', type: 'river', name: '木曽川', kana: 'きそがわ', refs: ['gifu', 'aichi'], dx: -4, dy: 12,
+    desc: '長野県から岐阜・愛知・三重を流れる川。長良川・揖斐川とともに濃尾平野をつくったよ。' },
+  { id: 'yoshino', type: 'river', name: '吉野川', kana: 'よしのがわ', refs: ['tokushima'], dx: 4, dy: -2,
+    desc: '四国山地をぬけて徳島県を流れる川。「四国三郎」と呼ばれ、下流には徳島平野が広がるよ。' },
+  { id: 'chikugo', type: 'river', name: '筑後川', kana: 'ちくごがわ', refs: ['fukuoka', 'saga'], dx: 0, dy: 6,
+    desc: '九州でいちばん長い川。下流の筑紫平野は九州一の米どころとして知られているよ。' }
 ];
 
 // =========================================================================
@@ -734,23 +761,26 @@ function renderMap() {
 
       const tg = document.createElementNS(svgNS, 'g');
       const pill = document.createElementNS(svgNS, 'rect');
-      const pillW = f.name.length * 13 + 26;
+      const shortName = f.name.replace(/\(.*\)/, '');
+      const pillW = shortName.length * 10.5 + 22;
       pill.setAttribute('x', fx - pillW / 2);
-      pill.setAttribute('y', fy - 12);
+      pill.setAttribute('y', fy - 10);
       pill.setAttribute('width', pillW);
-      pill.setAttribute('height', 24);
-      pill.setAttribute('rx', 12);
-      pill.setAttribute('fill', f.type === 'mountain' ? 'rgba(120, 53, 15, 0.88)' : 'rgba(3, 105, 161, 0.88)');
+      pill.setAttribute('height', 20);
+      pill.setAttribute('rx', 10);
+      pill.setAttribute('fill', f.type === 'mountain' ? 'rgba(120, 53, 15, 0.9)' : 'rgba(3, 105, 161, 0.9)');
+      pill.setAttribute('stroke', 'rgba(255,255,255,0.65)');
+      pill.setAttribute('stroke-width', '0.8');
 
       const txt = document.createElementNS(svgNS, 'text');
       txt.setAttribute('x', fx);
-      txt.setAttribute('y', fy + 1);
+      txt.setAttribute('y', fy + 0.5);
       txt.setAttribute('fill', '#ffffff');
-      txt.setAttribute('font-size', '12.5');
+      txt.setAttribute('font-size', '10.5');
       txt.setAttribute('font-weight', 'bold');
       txt.setAttribute('text-anchor', 'middle');
       txt.setAttribute('dominant-baseline', 'central');
-      txt.textContent = (f.type === 'mountain' ? '⛰️' : '〰️') + f.name;
+      txt.textContent = (f.type === 'mountain' ? '⛰️' : '〰️') + shortName;
 
       tg.appendChild(pill);
       tg.appendChild(txt);
@@ -835,6 +865,62 @@ function setAsHomePref() {
   showToast(`🏠 ${p.name}を「自分の県」に登録しました！`);
 }
 
+function updateExploreGuideCards() {
+  const heatmapGuide = document.getElementById('explore-heatmap-guide');
+  if (heatmapGuide) {
+    heatmapGuide.classList.toggle('hidden', !state.layers.heatmap);
+  }
+  const terrainGuide = document.getElementById('explore-terrain-guide');
+  if (terrainGuide) {
+    terrainGuide.classList.toggle('hidden', !state.layers.terrain);
+    if (state.layers.terrain) renderExploreTerrainLists();
+  }
+}
+
+function toggleExploreTerrainGroup(groupKey) {
+  playSound('click');
+  const listEl = document.getElementById(`terrain-list-${groupKey}`);
+  const arrowEl = document.getElementById(`terrain-arrow-${groupKey}`);
+  if (!listEl) return;
+  const isHidden = listEl.classList.toggle('hidden');
+  if (arrowEl) {
+    arrowEl.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+  }
+}
+
+function toggleExploreTerrainItem(itemId) {
+  playSound('click');
+  const descEl = document.getElementById(`terrain-item-desc-${itemId}`);
+  const arrowEl = document.getElementById(`terrain-item-arrow-${itemId}`);
+  if (!descEl) return;
+  const isHidden = descEl.classList.toggle('hidden');
+  if (arrowEl) {
+    arrowEl.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+  }
+}
+
+function renderExploreTerrainLists() {
+  const mList = document.getElementById('terrain-list-mountains');
+  const rList = document.getElementById('terrain-list-rivers');
+  if (!mList || !rList || mList.children.length > 0) return;
+
+  TERRAIN_FEATURES.forEach(f => {
+    const targetList = f.type === 'mountain' ? mList : rList;
+    const item = document.createElement('div');
+    item.className = 'rounded-lg bg-slate-900/80 border border-slate-700/80 overflow-hidden';
+    item.innerHTML = `
+      <button type="button" onclick="toggleExploreTerrainItem('${f.id}')" class="w-full px-2.5 py-1.5 flex items-center justify-between gap-2 text-left hover:bg-white/5 transition focus:outline-none">
+        <span class="text-xs font-extrabold text-white">${f.type === 'mountain' ? '⛰️' : '〰️'} ${f.name} <span class="text-[10px] font-normal text-slate-400">(${f.kana})</span></span>
+        <span id="terrain-item-arrow-${f.id}" class="text-[9px] text-slate-400 transition-transform duration-200 shrink-0">▼</span>
+      </button>
+      <div id="terrain-item-desc-${f.id}" class="hidden px-2.5 pb-2 pt-1 text-[11px] text-slate-200 leading-relaxed border-t border-slate-700/60 bg-black/30">
+        ${f.desc}
+      </div>
+    `;
+    targetList.appendChild(item);
+  });
+}
+
 function toggleLayer(layerKey) {
   playSound('click');
   state.layers[layerKey] = !state.layers[layerKey];
@@ -847,6 +933,7 @@ function toggleLayer(layerKey) {
   btn.classList.toggle('bg-slate-800/80', !isOn);
   btn.classList.toggle('border-slate-600', !isOn);
   btn.classList.toggle('text-slate-300', !isOn);
+  updateExploreGuideCards();
   renderMap();
 }
 
