@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>みんなの日本地図ラボ - 学校現場のための日本地図教材アプリ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js (音声ON時のみ使用する効果音ライブラリ) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- 読みやすいUD系フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- 専用スタイルシート -->
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col overflow-x-hidden bg-[#08101f]">
+
+  <!-- ==================== 初期画面（ゲームタイトル＆モード選択） ==================== -->
+  <div id="title-screen" class="title-bg fixed inset-0 z-40 overflow-y-auto flex flex-col items-center justify-center p-4 sm:p-6">
+    <!-- 背景の和風装飾ライン -->
+    <div class="pointer-events-none fixed inset-0 opacity-15" style="background-image: radial-gradient(#fde047 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+    <div class="relative z-10 max-w-5xl w-full my-auto space-y-5 sm:space-y-6">
+      <!-- タイトルロゴ＆セーブデータHUD -->
+      <div class="text-center space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold tracking-widest shadow">
+          <span>🗾</span><span>小・中学生のための日本地図ゲーム教材</span><span>⚔️</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-yellow-300 to-amber-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] animate-float-slow">
+          みんなの日本地図ラボ
+        </h1>
+        <p class="text-xs sm:text-sm text-sky-200/90 font-bold tracking-wider">
+          〜 遊んで・戦って・47都道府県を完全マスター！ 〜
+        </p>
+
+        <!-- セーブデータ＆音声切替バー -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-amber-400/50 text-amber-200 text-xs font-extrabold flex items-center gap-2 shadow">
+            <span>👑 日本統一</span>
+            <span id="title-conquest-count" class="text-amber-400 text-sm">0 / 47</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-sky-400/40 text-sky-200 text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <span>🏠 自分の県：</span>
+            <span id="title-home-pref" class="text-white">まだ未登録</span>
+          </div>
+          <button onclick="toggleSound()" id="title-btn-sound" class="game-btn-3d px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <span>🔇</span><span>音：OFF</span>
+          </button>
+          <button onclick="openTeacherModal()" class="game-btn-3d px-3.5 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 border border-indigo-400 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <span>🔗</span><span>先生用URL</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- モード選択グリッド（ゲーム機メニュー風） -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+        <!-- メイン推しモード：⚔️ 陣取りタイピングバトル -->
+        <button onclick="enterGameMode('battle')" class="title-card lg:col-span-6 text-left rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-rose-700 via-red-800 to-amber-900 border-[3px] border-amber-400 text-white flex flex-col justify-between gap-4 min-h-[210px] sm:min-h-[250px]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold tracking-wide shadow">🔥 いちおしメインゲーム！</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-wide drop-shadow">⚔️ 陣取りバトル</h2>
+              <p class="text-xs sm:text-sm text-amber-100/95 font-bold leading-relaxed">
+                47都道府県の武将・偉人とタイピング合戦！<br>
+                必殺技を集めて日本全国を統一しよう！
+              </p>
+            </div>
+            <div class="text-5xl sm:text-6xl drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)] shrink-0">🏯</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+              <span class="px-2 py-0.5 rounded-lg bg-black/35 border border-amber-300/40 text-amber-200">全2,000問超収録</span>
+              <span class="px-2 py-0.5 rounded-lg bg-black/35 border border-amber-300/40 text-amber-200">人口連動の強敵</span>
+              <span class="px-2 py-0.5 rounded-lg bg-black/35 border border-amber-300/40 text-amber-200">47種の必殺技</span>
+            </div>
+            <div class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-sm text-center shadow-lg">
+              ▶ 出陣する！
+            </div>
+          </div>
+        </button>
+
+        <!-- 右側：4つの学習モードカード -->
+        <div class="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-3.5">
+          <!-- 🔍 たんけん -->
+          <button onclick="enterGameMode('explore')" class="title-card text-left rounded-2xl p-4 bg-gradient-to-br from-sky-600 to-blue-800 border-[3px] border-sky-300 text-white flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl sm:text-4xl drop-shadow">🔍</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">調べ学習</span>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold">たんけん</h3>
+              <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5 leading-snug">特産品・山脈・川・漢字のコツを地図で発見！</p>
+            </div>
+          </button>
+
+          <!-- 🎯 クイズ -->
+          <button onclick="enterGameMode('quiz')" class="title-card text-left rounded-2xl p-4 bg-gradient-to-br from-emerald-600 to-teal-800 border-[3px] border-emerald-300 text-white flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl sm:text-4xl drop-shadow">🎯</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">位置当て</span>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold">クイズ</h3>
+              <p class="text-[11px] sm:text-xs text-emerald-100 mt-0.5 leading-snug">地方別・にがて特訓・ヒント付きで場所を暗記！</p>
+            </div>
+          </button>
+
+          <!-- 🖥️ 電子黒板 -->
+          <button onclick="enterGameMode('board')" class="title-card text-left rounded-2xl p-4 bg-gradient-to-br from-indigo-600 to-purple-800 border-[3px] border-indigo-300 text-white flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl sm:text-4xl drop-shadow">🖥️</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">授業提示</span>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold">電子黒板</h3>
+              <p class="text-[11px] sm:text-xs text-indigo-100 mt-0.5 leading-snug">タップで県名ON/OFF＆ペン書き込み対応！</p>
+            </div>
+          </button>
+
+          <!-- 📄 白地図 -->
+          <button onclick="enterGameMode('blank')" class="title-card text-left rounded-2xl p-4 bg-gradient-to-br from-amber-600 to-orange-800 border-[3px] border-amber-300 text-white flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-3xl sm:text-4xl drop-shadow">📄</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">PNG保存</span>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold">白地図</h3>
+              <p class="text-[11px] sm:text-xs text-amber-100 mt-0.5 leading-snug">色を塗ってスライド用の白地図画像を書き出し！</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 font-bold">
+        ※ モードを選んだあとも、画面上のメニューからいつでも他のモードに切り替えられます！
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== ヘッダーナビゲーション（ゲームHUDバー） ==================== -->
+  <header id="main-header" class="game-hud-bar sticky top-0 z-30 text-white shrink-0">
+    <div class="w-full px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- タイトルへ戻るボタン＆ロゴ -->
+      <div class="flex items-center gap-2">
+        <button onclick="openTitleScreen()" title="タイトル画面にもどる" class="game-btn-3d px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1 border border-amber-200">
+          <span>🏠</span><span class="hidden sm:inline">タイトル</span>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg hidden md:inline">🗾</span>
+          <h1 class="text-sm sm:text-base font-extrabold text-amber-200 leading-tight tracking-wide">みんなの日本地図ラボ</h1>
+        </div>
+      </div>
+
+      <!-- モード切替タブ（いつでも切替可能） -->
+      <nav class="flex items-center bg-black/50 p-1 rounded-2xl border border-amber-500/35 gap-1 overflow-x-auto max-w-full" aria-label="学習モード切替">
+        <button onclick="switchMode('explore')" id="tab-explore" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>🔍</span><span>たんけん</span>
+        </button>
+        <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>🎯</span><span>クイズ</span>
+        </button>
+        <button onclick="switchMode('battle')" id="tab-battle" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>⚔️</span><span>陣取りバトル</span>
+        </button>
+        <button onclick="switchMode('board')" id="tab-board" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>🖥️</span><span>電子黒板</span>
+        </button>
+        <button onclick="switchMode('blank')" id="tab-blank" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>📄</span><span>白地図</span>
+        </button>
+      </nav>
+
+      <!-- 右側ツールボタン（漢字切替・音声・先生用URL） -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="cycleTextMode()" id="btn-text-mode" title="漢字とひらがなを切り替え" class="game-btn-3d px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 text-xs font-extrabold transition">
+          漢字
+        </button>
+        <button onclick="toggleSound()" id="btn-sound" title="効果音・BGMのON/OFF" class="game-btn-3d px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-sm transition" aria-label="効果音の切り替え">
+          🔇
+        </button>
+        <button onclick="openTeacherModal()" class="game-btn-3d px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 text-xs font-extrabold transition flex items-center gap-1">
+          <span>🔗</span><span class="hidden md:inline">授業URL</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテンツ（全画面ワールドマップ＋フローティングHUD） ==================== -->
+  <main id="main-container" class="relative flex-1 w-full flex flex-col lg:block overflow-y-auto lg:overflow-hidden">
+
+    <!-- 全画面ワールドマップキャンバス -->
+    <section id="map-section" class="relative w-full h-[64vh] min-h-[440px] lg:h-full flex flex-col overflow-hidden">
+
+      <!-- 左上フローティング：地方ズーム＆電子黒板ツールバー -->
+      <div id="map-toolbar" class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[calc(100%-1.5rem)] lg:max-w-[calc(100%-460px)] xl:max-w-[calc(100%-490px)] pointer-events-auto">
+        <div class="game-floating-pill px-2 py-1.5 rounded-2xl flex items-center gap-1 overflow-x-auto max-w-full" id="region-zoom-buttons">
+          <button onclick="zoomToRegion('all')" data-region="all" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow whitespace-nowrap">全国</button>
+          <button onclick="zoomToRegion('hokkaido_tohoku')" data-region="hokkaido_tohoku" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">北海道・東北</button>
+          <button onclick="zoomToRegion('kanto')" data-region="kanto" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">関東</button>
+          <button onclick="zoomToRegion('chubu')" data-region="chubu" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中部</button>
+          <button onclick="zoomToRegion('kinki')" data-region="kinki" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">近畿</button>
+          <button onclick="zoomToRegion('chugoku_shikoku')" data-region="chugoku_shikoku" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">中国・四国</button>
+          <button onclick="zoomToRegion('kyushu')" data-region="kyushu" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">九州</button>
+          <button onclick="zoomToRegion('okinawa')" data-region="okinawa" class="zoom-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-800/80 text-slate-200 hover:bg-slate-700 border border-slate-600/80 whitespace-nowrap">沖縄</button>
+        </div>
+
+        <!-- 地図の拡大・縮小・リセット微調整ボタン -->
+        <div class="game-floating-pill px-1.5 py-1 rounded-2xl flex items-center gap-1" title="ホイールやドラッグでも地図を微調整できます">
+          <button onclick="adjustMapZoom(0.8)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="拡大（スクロール上）">＋</button>
+          <button onclick="adjustMapZoom(1.25)" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="縮小（スクロール下）">－</button>
+          <button onclick="zoomToRegion('all')" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-slate-600 text-sm font-extrabold flex items-center justify-center" title="全国表示（元のサイズ）に戻す">🗾</button>
+        </div>
+
+        <!-- 電子黒板モード専用ツールバー -->
+        <div id="board-tools" class="hidden game-floating-pill px-2.5 py-1.5 rounded-2xl flex flex-wrap items-center gap-1.5">
+          <button onclick="boardRevealAll(true)" class="px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">すべて表示</button>
+          <button onclick="boardRevealAll(false)" class="px-2.5 py-1 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold">すべてかくす</button>
+          <div class="h-4 w-px bg-slate-600 mx-0.5"></div>
+          <button onclick="toggleDrawMode()" id="btn-draw-toggle" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-500 text-slate-100 text-xs font-extrabold flex items-center gap-1">
+            ✏️ ペン: OFF
+          </button>
+          <div id="pen-colors" class="hidden flex items-center gap-1">
+            <button onclick="setPenColor('#ef4444')" class="w-5 h-5 rounded-full bg-red-500 border-2 border-white shadow" title="赤ペン"></button>
+            <button onclick="setPenColor('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600 border-2 border-white shadow" title="青ペン"></button>
+            <button onclick="setPenColor('#f59e0b')" class="w-5 h-5 rounded-full bg-amber-500 border-2 border-white shadow" title="黄ペン"></button>
+            <button onclick="clearDrawing()" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold ml-1">消す</button>
+          </div>
+          <button onclick="toggleBoardFullscreen()" id="btn-board-full" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">
+            ⛶ 最大化
+          </button>
+        </div>
+      </div>
+
+      <!-- 天下統一達成バッジ（画面中央上部・沖縄県と重ならない最上部中央） -->
+      <div id="battle-tenka-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+        <button type="button" onclick="openTenkaCelebrationModal()" title="クリックでお祝い画面をもういちど見る" class="game-btn-3d px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 border-2 border-amber-100 text-slate-950 font-extrabold text-sm sm:text-base tracking-[0.2em] shadow-[0_0_24px_rgba(251,191,36,0.75)] flex items-center gap-2 whitespace-nowrap">
+          <span>👑</span><span>天下統一</span><span>👑</span>
+        </button>
+      </div>
+
+      <!-- 陣取りバトル初期画面：自分の都道府県を選ぶ案内バナー -->
+      <div id="battle-select-banner" class="hidden absolute top-16 left-3 right-3 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(640px,90%)] z-30 bg-gradient-to-r from-amber-600/95 via-rose-700/95 to-slate-900/95 backdrop-blur-md border-2 border-amber-300 text-white px-5 py-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-2xl animate-gold-aura">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 text-2xl font-extrabold flex items-center justify-center shadow shrink-0">🚩</span>
+          <div>
+            <div class="text-xs text-amber-200 font-extrabold tracking-wider">STEP 1：まずは本拠地をえらぼう！</div>
+            <div class="text-sm sm:text-lg font-extrabold text-white">スタートする「自分の都道府県」を地図からタップしてね！</div>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-black/40 border border-amber-300/60 text-amber-200 text-xs font-extrabold">👆 タップで代表キャラを確認</span>
+      </div>
+
+      <!-- クイズ出題フローティングバナー -->
+      <div id="quiz-banner" class="hidden absolute top-16 left-3 right-3 lg:right-[455px] xl:right-[485px] z-20 bg-gradient-to-r from-sky-700/95 via-indigo-800/95 to-slate-900/95 backdrop-blur-md border-2 border-amber-400 text-white px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <span id="quiz-progress-badge" class="bg-amber-400 text-slate-950 px-2.5 py-1 rounded-full text-xs font-extrabold shadow">1 / 10</span>
+          <div>
+            <div class="text-[11px] text-sky-200 font-bold">この都道府県はどこかな？ 地図をタップしよう！</div>
+            <div id="quiz-question-text" class="text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200">北海道</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="showQuizHint()" id="btn-quiz-hint" class="game-btn-3d px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+            💡 ヒント
+          </button>
+          <button onclick="skipQuizQuestion()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
+            パス
+          </button>
+        </div>
+        <!-- クイズヒント表示バー -->
+        <div id="quiz-hint-bar" class="hidden w-full bg-amber-950/80 border border-amber-400/50 rounded-xl px-3 py-1.5 text-xs text-amber-200 flex items-center gap-2 mt-1">
+          <span class="text-base">💡</span>
+          <span id="quiz-hint-content" class="font-bold"></span>
+        </div>
+      </div>
+
+      <!-- SVG地図コンテナ（画面いっぱいの海図＆日本列島） -->
+      <div id="map-wrapper" class="relative w-full h-full bg-[#0d1b36] flex items-center justify-center overflow-hidden lg:pr-[435px] xl:pr-[465px] transition-all duration-300">
+        <div id="map-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0d1b36]/95 z-20 gap-2">
+          <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm font-extrabold text-amber-200">日本地図を読み込んでいます...</p>
+        </div>
+
+        <!-- 背景の薄い羅針盤装飾（ゲーム海図演出） -->
+        <div id="sea-compass-deco" class="absolute bottom-14 left-6 pointer-events-none opacity-20 text-amber-300 hidden sm:flex flex-col items-center z-0">
+          <svg width="78" height="78" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+            <circle cx="50" cy="50" r="44" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="50" cy="50" r="32" stroke-width="1"/>
+            <polygon points="50,6 56,44 50,50 44,44" fill="currentColor"/>
+            <polygon points="50,94 56,56 50,50 44,56" fill="currentColor" opacity="0.4"/>
+            <polygon points="6,50 44,44 50,50 44,56" fill="currentColor" opacity="0.4"/>
+            <polygon points="94,50 56,44 50,50 56,56" fill="currentColor" opacity="0.4"/>
+          </svg>
+          <span class="text-[10px] font-extrabold tracking-widest mt-0.5">NORTH</span>
+        </div>
+
+        <svg id="japan-map-svg" viewBox="0 0 1000 1000" class="w-full h-full max-w-full max-h-full transition-all duration-300 relative z-1" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- にがて高パターン -->
+            <pattern id="weak-high-pattern" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <rect width="12" height="12" fill="#f43f5e" />
+              <line x1="0" y1="0" x2="0" y2="12" stroke="rgba(255,255,255,0.45)" stroke-width="4" />
+            </pattern>
+            <!-- 戦国ナイト海図グラデーション（陣取りバトル用） -->
+            <radialGradient id="battle-sea-grad" cx="50%" cy="48%" r="68%">
+              <stop offset="0%" stop-color="#17345c" />
+              <stop offset="60%" stop-color="#0e2240" />
+              <stop offset="100%" stop-color="#071226" />
+            </radialGradient>
+            <!-- 冒険オーシャン海図グラデーション（たんけん・クイズ・黒板用） -->
+            <radialGradient id="adventure-sea-grad" cx="50%" cy="48%" r="68%">
+              <stop offset="0%" stop-color="#bae6fd" />
+              <stop offset="65%" stop-color="#7dd3fc" />
+              <stop offset="100%" stop-color="#38bdf8" />
+            </radialGradient>
+            <!-- 海図グリッドパターン -->
+            <pattern id="sea-grid-dark" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(212, 175, 55, 0.1)" stroke-width="1" />
+            </pattern>
+            <pattern id="sea-grid-light" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" />
+            </pattern>
+            <!-- 日本列島の立体ドロップシャドウ -->
+            <filter id="island-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#020617" flood-opacity="0.45" />
+            </filter>
+          </defs>
+          <rect id="svg-sea-bg" x="0" y="0" width="1000" height="1000" fill="url(#battle-sea-grad)" />
+          <rect id="svg-sea-grid" x="0" y="0" width="1000" height="1000" fill="url(#sea-grid-dark)" pointer-events="none" />
+          <g id="prefectures-layer" filter="url(#island-shadow)"></g>
+          <g id="tenka-outline-layer" class="hidden tenka-outline-breathe" pointer-events="none"></g>
+          <g id="terrain-layer" class="hidden" pointer-events="none"></g>
+          <g id="icons-layer" class="hidden" pointer-events="none"></g>
+          <g id="labels-layer" pointer-events="none"></g>
+          <g id="home-badge-layer" pointer-events="none"></g>
+        </svg>
+
+        <canvas id="draw-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+        <div id="quiz-feedback-overlay" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center z-20">
+          <div id="quiz-feedback-badge" class="px-6 py-4 rounded-3xl shadow-2xl text-white font-extrabold text-3xl sm:text-4xl flex items-center gap-3"></div>
+        </div>
+      </div>
+
+      <!-- 左下フローティング：コンパクト凡例ピル -->
+      <div id="map-legend" class="absolute bottom-3 left-3 z-20 game-floating-pill px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-2 text-[11px] text-slate-200 max-w-[calc(100%-1.5rem)] lg:max-w-[calc(100%-460px)] xl:max-w-[calc(100%-490px)]">
+        <div id="legend-regions" class="flex flex-wrap items-center gap-2 font-bold">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#93c5fd]"></span>北海道</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#a5b4fc]"></span>東北</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#86efac]"></span>関東</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fde047]"></span>中部</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fdba74]"></span>近畿</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fda4af]"></span>中国</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#d8b4fe]"></span>四国</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fca5a5]"></span>九州・沖縄</span>
+        </div>
+        <div id="legend-heatmap" class="hidden flex items-center gap-2 font-bold">
+          <span>にがて度：</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-300"></span>なし</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-300"></span>1〜2回ミス</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span>3回以上ミス</span>
+        </div>
+        <div id="legend-battle" class="hidden flex flex-wrap items-center gap-3 font-bold">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-sky-400 shadow-[0_0_6px_#38bdf8]"></span>自分の領土</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>せめこめる県（タップで開戦！）</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-600 border border-slate-400"></span>未制圧</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側フローティング：ゲームコマンドHUDドック（漆黒＆金縁・ワイド版） -->
+    <aside id="side-panel" class="w-full p-3 lg:p-0 lg:absolute lg:top-3 lg:right-3 lg:bottom-3 lg:w-[430px] xl:w-[460px] lg:overflow-y-auto z-20 flex flex-col gap-2.5">
+
+      <!-- ① たんけんモードパネル -->
+      <div id="panel-explore" class="flex flex-col gap-2.5">
+        <div class="game-panel p-3.5">
+          <h2 class="text-xs font-extrabold text-amber-300 mb-2.5 flex items-center gap-1.5 tracking-wide">
+            <span>🗺️</span> 地図レイヤーをかさねる
+          </h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleLayer('labels')" id="layer-btn-labels" class="layer-toggle game-btn-3d px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition flex items-center justify-between bg-sky-500/25 border-sky-400 text-sky-200">
+              <span>🏷️ 県名表示</span><span class="status-dot">ON</span>
+            </button>
+            <button onclick="toggleLayer('icons')" id="layer-btn-icons" class="layer-toggle game-btn-3d px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition flex items-center justify-between bg-slate-800/80 border-slate-600 text-slate-300">
+              <span>🍎 特産・名所</span><span class="status-dot">OFF</span>
+            </button>
+            <button onclick="toggleLayer('terrain')" id="layer-btn-terrain" class="layer-toggle game-btn-3d px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition flex items-center justify-between bg-slate-800/80 border-slate-600 text-slate-300">
+              <span>⛰️ 山脈・川</span><span class="status-dot">OFF</span>
+            </button>
+            <button onclick="toggleLayer('heatmap')" id="layer-btn-heatmap" class="layer-toggle game-btn-3d px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition flex items-center justify-between bg-slate-800/80 border-slate-600 text-slate-300">
+              <span>🔥 にがて地図</span><span class="status-dot">OFF</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="pref-detail-card" class="game-panel p-3.5">
+          <div id="pref-detail-empty" class="text-center py-6 text-slate-300">
+            <div class="text-3xl mb-2">👆</div>
+            <p class="text-sm font-extrabold text-amber-200">地図の都道府県をタップしてみよう！</p>
+            <p class="text-xs text-slate-400 mt-1">県庁所在地や人口、特産品、漢字の覚え方が見られるよ。</p>
+          </div>
+
+          <div id="pref-detail-content" class="hidden space-y-2.5">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-700 pb-2.5">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span id="detail-region-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40">地方</span>
+                  <span id="detail-pop-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-amber-200 border border-slate-600">人口 約1410万人</span>
+                </div>
+                <h3 class="text-2xl font-extrabold text-white flex items-baseline gap-2">
+                  <span id="detail-name">東京都</span>
+                  <span id="detail-kana" class="text-xs font-normal text-slate-400">とうきょうと</span>
+                </h3>
+              </div>
+              <div id="detail-icon" class="text-4xl">🗼</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-900/75 rounded-xl p-2.5 border border-slate-700">
+                <div class="text-slate-400 text-[11px] font-bold">県庁所在地</div>
+                <div id="detail-capital" class="font-extrabold text-amber-200 text-sm mt-0.5">東京</div>
+              </div>
+              <div class="bg-slate-900/75 rounded-xl p-2.5 border border-slate-700">
+                <div class="text-slate-400 text-[11px] font-bold">特産品・名所</div>
+                <div id="detail-specialty" class="font-extrabold text-sky-200 text-sm mt-0.5">東京タワー</div>
+              </div>
+            </div>
+
+            <div class="bg-sky-950/60 rounded-xl p-3 border border-sky-500/35 text-xs leading-relaxed text-slate-200">
+              <div class="font-extrabold text-sky-300 mb-1">💡 まめちしき</div>
+              <p id="detail-trivia"></p>
+            </div>
+
+            <div id="detail-kanji-box" class="bg-amber-950/50 rounded-xl p-3 border border-amber-500/40 text-xs leading-relaxed text-amber-100">
+              <div class="font-extrabold text-amber-300 mb-0.5">✏️ 漢字・まちがい注意ポイント</div>
+              <p id="detail-kanji-tip"></p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="setAsHomePref()" id="btn-set-home" class="game-btn-3d w-full py-2 px-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/50 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>🏠</span> この県を「自分の県」にする
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- にがて地図 ON時の解説カード -->
+        <div id="explore-heatmap-guide" class="hidden game-panel p-3.5 border-rose-400/60 bg-gradient-to-b from-rose-950/80 to-slate-950/90 space-y-2">
+          <h3 class="text-xs font-extrabold text-rose-300 flex items-center gap-1.5">
+            <span>🔥</span> にがて地図とは？
+          </h3>
+          <p class="text-xs text-slate-200 leading-relaxed">
+            「🎯 クイズ」モードでまちがえた（またはパスした）都道府県が、ミスした回数ごとに色分けされます。
+          </p>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold text-center">
+            <div class="bg-slate-900/80 rounded-xl p-1.5 border border-slate-600">
+              <span class="inline-block w-3 h-3 rounded bg-slate-100 border border-slate-400 align-middle mr-1"></span>なし
+            </div>
+            <div class="bg-slate-900/80 rounded-xl p-1.5 border border-amber-400/60 text-amber-200">
+              <span class="inline-block w-3 h-3 rounded bg-amber-300 align-middle mr-1"></span>1〜2回ミス
+            </div>
+            <div class="bg-slate-900/80 rounded-xl p-1.5 border border-rose-400/60 text-rose-200">
+              <span class="inline-block w-3 h-3 rounded bg-rose-500 align-middle mr-1"></span>3回以上
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-200/90 font-bold">
+            💡 クイズでせいかいするとミス回数が1つへり、白にもどっていくよ！
+          </p>
+        </div>
+
+        <!-- 山脈・川 ON時の解説トグルリスト（小5社会・国土の地形対応） -->
+        <div id="explore-terrain-guide" class="hidden game-panel p-3.5 border-sky-400/60 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>⛰️</span> 日本の主な山脈・川（小5社会）
+            </h3>
+            <span class="text-[10px] font-bold text-sky-200 bg-sky-500/20 px-2 py-0.5 rounded-full border border-sky-400/40">タップで解説</span>
+          </div>
+
+          <!-- 山脈・山地トグル -->
+          <div class="rounded-xl bg-amber-950/40 border border-amber-500/40 overflow-hidden">
+            <button type="button" onclick="toggleExploreTerrainGroup('mountains')" class="w-full px-3 py-2 flex items-center justify-between text-left focus:outline-none">
+              <span class="text-xs font-extrabold text-amber-200 flex items-center gap-1.5">
+                <span>⛰️</span> 主な山脈・山地（8つ）
+              </span>
+              <span id="terrain-arrow-mountains" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
+            </button>
+            <div id="terrain-list-mountains" class="px-2.5 pb-2.5 space-y-1.5 border-t border-amber-500/30 pt-2">
+              <!-- JSで動的生成 -->
+            </div>
+          </div>
+
+          <!-- 主な川トグル -->
+          <div class="rounded-xl bg-sky-950/40 border border-sky-500/40 overflow-hidden">
+            <button type="button" onclick="toggleExploreTerrainGroup('rivers')" class="w-full px-3 py-2 flex items-center justify-between text-left focus:outline-none">
+              <span class="text-xs font-extrabold text-sky-200 flex items-center gap-1.5">
+                <span>〰️</span> 主な川（8つ）
+              </span>
+              <span id="terrain-arrow-rivers" class="text-[10px] font-extrabold text-sky-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
+            </button>
+            <div id="terrain-list-rivers" class="px-2.5 pb-2.5 space-y-1.5 border-t border-sky-500/30 pt-2">
+              <!-- JSで動的生成 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② クイズモードパネル -->
+      <div id="panel-quiz" class="hidden flex flex-col gap-2.5">
+        <div id="quiz-setup-card" class="game-panel p-3.5 space-y-3">
+          <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 tracking-wide">
+            <span>🎯</span> 都道府県クイズに挑戦！
+          </h2>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">出題する範囲</label>
+            <select id="quiz-scope" class="w-full rounded-xl border border-amber-500/40 bg-slate-900 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="all">全国 47都道府県（ランダム10問）</option>
+              <option value="all47">全国 47都道府県（ぜんぶ挑戦！）</option>
+              <option value="home_neighbors">🏠 自分の県と おとなりの県</option>
+              <option value="tricky">⚠️ よくある間違い特訓（鳥取・島根など）</option>
+              <option value="weak">🔥 にがてな県だけ復習</option>
+              <option value="hokkaido_tohoku">北海道・東北地方（7道県）</option>
+              <option value="kanto">関東地方（7都県）</option>
+              <option value="chubu">中部地方（9県）</option>
+              <option value="kinki">近畿地方（7府県）</option>
+              <option value="chugoku_shikoku">中国・四国地方（9県）</option>
+              <option value="kyushu">九州・沖縄地方（8県）</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700 space-y-2">
+            <div class="text-[11px] font-bold text-amber-300">あんしん設定（UD）</div>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input type="checkbox" id="quiz-opt-no-timer" checked class="rounded text-amber-400 w-4 h-4">
+              <span>時間制限なし（じっくり考える）</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input type="checkbox" id="quiz-opt-hint" checked class="rounded text-amber-400 w-4 h-4">
+              <span>特産品・地方ヒントを使えるようにする</span>
+            </label>
+          </div>
+
+          <button onclick="startQuiz()" class="game-btn-3d w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm border-2 border-emerald-200">
+            ▶ クイズをスタート！
+          </button>
+        </div>
+
+        <div id="quiz-playing-card" class="hidden game-panel p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-amber-300">🎯 クイズ挑戦中...</h3>
+            <button onclick="stopQuiz()" class="text-xs font-bold text-rose-400 hover:underline">やめる</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-emerald-950/70 rounded-xl p-2.5 border border-emerald-500/40">
+              <div class="text-[11px] font-bold text-emerald-300">せいかい</div>
+              <div id="quiz-stat-correct" class="text-2xl font-extrabold text-emerald-400">0</div>
+            </div>
+            <div class="bg-rose-950/70 rounded-xl p-2.5 border border-rose-500/40">
+              <div class="text-[11px] font-bold text-rose-300">ミス</div>
+              <div id="quiz-stat-wrong" class="text-2xl font-extrabold text-rose-400">0</div>
+            </div>
+          </div>
+          <div id="quiz-timer-box" class="hidden text-center text-xs font-bold text-slate-300">
+            けいか時間：<span id="quiz-timer-val" class="text-amber-300">0</span>秒
+          </div>
+        </div>
+
+        <div id="quiz-result-card" class="hidden game-panel p-4 text-center space-y-3">
+          <div id="result-emoji" class="text-5xl">🎉</div>
+          <h3 id="result-title" class="text-lg font-extrabold text-amber-200">おつかれさま！</h3>
+          <p id="result-summary" class="text-sm font-bold text-slate-200"></p>
+          <div id="result-missed-box" class="hidden bg-rose-950/60 rounded-xl p-3 border border-rose-500/40 text-left space-y-1.5">
+            <div class="text-xs font-bold text-rose-300">まちがえた県（にがて記録に追加）：</div>
+            <div id="result-missed-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="startQuiz()" class="game-btn-3d flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">もういちど</button>
+            <button onclick="resetQuizUI()" class="game-btn-3d flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-extrabold text-xs">範囲をかえる</button>
+          </div>
+        </div>
+
+        <div class="game-panel p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-extrabold text-amber-300 flex items-center gap-1"><span>🔥</span> あなたの「にがて記録」</h3>
+            <button onclick="clearWeakData()" class="text-[11px] text-slate-400 hover:text-rose-400 underline">リセット</button>
+          </div>
+          <p id="weak-summary-text" class="text-xs text-slate-300">まだ間違いの記録はありません。</p>
+        </div>
+      </div>
+
+      <!-- ③ 電子黒板モードパネル -->
+      <div id="panel-board" class="hidden game-panel p-4 space-y-3">
+        <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+          <span>🖥️</span> 電子黒板・提示モードの使い方
+        </h2>
+        <ul class="text-xs text-slate-200 space-y-2 list-disc pl-4 leading-relaxed">
+          <li><strong class="text-amber-200">クリックで県名ON/OFF：</strong> 隠れている都道府県をタップすると名前が出ます。「ここはどこでしょう？」とテンポよく発問できます。</li>
+          <li><strong class="text-amber-200">ペン書き込み：</strong> 地図上の「✏️ ペン」をONにすると、矢印や丸を直接書き込めます。</li>
+          <li><strong class="text-amber-200">最大化ボタン：</strong> 右のパネルを隠して、教室の後ろからも見やすく全画面表示にできます。</li>
+        </ul>
+        <div class="pt-2 border-t border-slate-700">
+          <button onclick="toggleBoardFullscreen()" class="game-btn-3d w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs border-2 border-amber-200">
+            ⛶ 地図を画面いっぱいに広げる
+          </button>
+        </div>
+      </div>
+
+      <!-- ④ 白地図メーカーパネル -->
+      <div id="panel-blank" class="hidden game-panel p-4 space-y-3">
+        <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+          <span>📄</span> カスタム白地図メーカー
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          調べ学習のスライドやプリントに貼れる白地図を作れます。地図上の県をクリックすると、選んだ色で塗ることができます！
+        </p>
+
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+            <input type="checkbox" id="blank-opt-labels" onchange="renderMap()" class="rounded text-amber-400 w-4 h-4">
+            <span>都道府県名を入れる</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+            <input type="checkbox" id="blank-opt-sea" onchange="renderMap()" class="rounded text-amber-400 w-4 h-4">
+            <span>海の背景を白にする（印刷用）</span>
+          </label>
+        </div>
+
+        <div class="pt-1">
+          <div class="text-xs font-bold text-slate-300 mb-1.5">クリックで塗る色：</div>
+          <div class="flex items-center gap-2">
+            <button onclick="setBlankBrush('#fef08a')" class="blank-brush w-7 h-7 rounded-full bg-yellow-200 border-2 border-slate-400 ring-2 ring-amber-400" data-color="#fef08a" title="黄色"></button>
+            <button onclick="setBlankBrush('#fca5a5')" class="blank-brush w-7 h-7 rounded-full bg-red-300 border-2 border-slate-300" data-color="#fca5a5" title="赤"></button>
+            <button onclick="setBlankBrush('#93c5fd')" class="blank-brush w-7 h-7 rounded-full bg-blue-300 border-2 border-slate-300" data-color="#93c5fd" title="青"></button>
+            <button onclick="setBlankBrush('#86efac')" class="blank-brush w-7 h-7 rounded-full bg-green-300 border-2 border-slate-300" data-color="#86efac" title="緑"></button>
+            <button onclick="setBlankBrush('#ffffff')" class="blank-brush w-7 h-7 rounded-full bg-white text-slate-900 border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold" data-color="#ffffff" title="白に戻す">消</button>
+            <button onclick="resetBlankColors()" class="ml-auto text-xs text-rose-400 font-bold hover:underline">全部白にする</button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="downloadBlankMapPNG()" class="game-btn-3d w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm border-2 border-emerald-200 flex items-center justify-center gap-1.5">
+            <span>⬇️</span> この白地図を画像(PNG)保存
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ==================== 陣取りバトル専用：画面全体フルスクリーンゲームHUD ==================== -->
+    <!-- ① 左上エリア（日本海側のスペース）：自軍ステータス＆マイ都道府県キャラ -->
+    <div id="battle-hud-left" class="hidden w-full p-3 pb-0 lg:p-0 lg:w-[360px] xl:w-[410px] lg:absolute lg:top-16 lg:left-3 z-20 flex flex-col gap-3 pointer-events-auto">
+      <!-- 統一進捗＆自軍総兵力プレート -->
+      <div class="bg-gradient-to-br from-[#2a1230]/92 via-[#3d1122]/92 to-[#140e24]/95 backdrop-blur-md text-white rounded-2xl p-4 border-2 border-amber-400 game-hud-glow space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5 text-amber-200 tracking-wide">
+            <span>⚔️</span> 日本統一タイピングバトル
+          </h2>
+          <span id="battle-conquest-badge" class="px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shrink-0">
+            0 / 47 制圧
+          </span>
+        </div>
+
+        <div class="w-full bg-black/60 rounded-full h-3 overflow-hidden border border-amber-400/60 shadow-inner">
+          <div id="battle-conquest-bar" class="bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-300 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+
+        <!-- 自軍の総兵力（合計人口）・攻撃力・最大HP（大きく見やすく！） -->
+        <div id="battle-army-stats" class="grid grid-cols-3 gap-2">
+          <div class="bg-black/50 rounded-xl px-2 py-2 border border-sky-400/50 text-center">
+            <div class="text-[10px] font-bold text-sky-300">👥 総兵力</div>
+            <div id="army-total-pop" class="text-sm sm:text-base font-extrabold text-white mt-0.5">0万人</div>
+          </div>
+          <div class="bg-black/50 rounded-xl px-2 py-2 border border-amber-400/50 text-center">
+            <div class="text-[10px] font-bold text-amber-300">⚔️ 自軍攻撃力</div>
+            <div id="army-atk-mult" class="text-sm sm:text-base font-extrabold text-amber-200 mt-0.5">1.00倍</div>
+          </div>
+          <div class="bg-black/50 rounded-xl px-2 py-2 border border-emerald-400/50 text-center">
+            <div class="text-[10px] font-bold text-emerald-300">❤️ 最大HP</div>
+            <div id="army-max-hp" class="text-sm sm:text-base font-extrabold text-emerald-200 mt-0.5">150</div>
+          </div>
+        </div>
+
+        <p id="battle-guide-msg" class="text-xs text-amber-100/95 leading-relaxed font-bold bg-black/30 rounded-xl px-3 py-2 border border-amber-500/30">
+          まずは地図からスタートする「自分の県」をタップしよう！
+        </p>
+
+        <div class="flex items-center justify-between text-[11px] pt-0.5">
+          <button onclick="resetBattleProgress()" id="btn-battle-reset" class="text-slate-300 hover:text-rose-400 underline font-bold">
+            🔄 陣取りを最初からやり直す
+          </button>
+          <span class="text-amber-200/70 font-bold">※海路で全国へ</span>
+        </div>
+      </div>
+
+      <!-- 自分が選んだ都道府県＆代表キャラクター大型プレート（本拠地＆そうび中 2キャラ並び・タップでサイズ切替！） -->
+      <div id="battle-my-pref-widget" class="hidden relative overflow-visible game-panel mt-6 pt-3 pb-3.5 px-4 border-2 border-sky-400/80 shadow-[0_12px_32px_rgba(0,0,0,0.7)] flex flex-col items-center text-center gap-2">
+        <!-- 背後の発光オーラ -->
+        <div id="my-pref-aura" class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.34)_0%,rgba(56,189,248,0.22)_45%,transparent_70%)] transition-all duration-300"></div>
+
+        <!-- キャラクター立ち絵エリア（1体 or 2体並び・クリックでメイン/サブのサイズ切替） -->
+        <div id="my-pref-chars-stage" class="relative z-10 w-full flex items-end justify-center gap-1 min-h-[170px] sm:min-h-[205px] overflow-visible">
+          <!-- JSで動的描画 -->
+        </div>
+
+        <div class="relative z-10 w-full space-y-1.5 -mt-1">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <span id="my-pref-role-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/80 text-amber-200 text-[11px] font-extrabold">⚡ そうび中</span>
+            <span id="my-pref-region-tag" class="text-[11px] font-bold text-sky-200/90">関東地方</span>
+            <span id="my-pref-swap-hint" class="hidden text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-0.5 rounded-full">👆 タップで切替</span>
+          </div>
+          <div class="flex items-baseline justify-center gap-2 flex-wrap">
+            <div id="my-pref-name" class="text-xl sm:text-2xl font-extrabold text-white leading-tight">千葉県</div>
+            <div class="flex items-center gap-1 text-sm sm:text-base font-extrabold text-amber-300">
+              <span class="text-[11px] text-amber-100/80 font-bold">代表：</span>
+              <span id="my-pref-char-name">伊能忠敬</span>
+            </div>
+          </div>
+          <div class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-xl bg-black/55 border border-amber-500/50 max-w-full">
+            <span id="my-pref-skill-label" class="text-[10px] font-extrabold text-amber-300 shrink-0">💥 必殺技</span>
+            <span id="my-pref-skill-mini" class="text-xs font-extrabold text-white truncate">日本地図の測量術</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② 右側エリア（太平洋側のスペース）：出陣ターゲット（一番上）＋下3つすべてトグル開閉式 -->
+    <div id="battle-hud-right" class="hidden w-full p-3 lg:p-0 lg:w-[400px] xl:w-[445px] lg:absolute lg:top-3 lg:bottom-3 lg:right-3 lg:overflow-y-auto z-20 flex flex-col gap-2 pointer-events-auto">
+
+      <!-- 1. 出陣ターゲット（一番上・常時表示） -->
+      <div id="battle-target-preview" class="hidden game-panel p-3.5 border-2 border-amber-400 bg-gradient-to-b from-amber-950/92 via-rose-950/88 to-slate-950/95 space-y-2.5 animate-gold-aura shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-300 px-3 py-0.5 rounded-full shadow">⚔️ 出陣ターゲット</span>
+          <span id="preview-boss-stars" class="text-sm font-extrabold text-amber-300 tracking-wider">★★★☆☆</span>
+        </div>
+        <div id="preview-danger-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-xl border text-center"></div>
+        <div class="flex items-center gap-3">
+          <div id="preview-boss-icon" class="w-20 h-20 sm:w-24 sm:h-24 -my-1 rounded-2xl bg-gradient-to-b from-rose-950/70 to-slate-950/90 border-2 border-amber-400/80 flex items-center justify-center text-5xl shadow-inner overflow-visible shrink-0">🏯</div>
+          <div class="flex-1 min-w-0 space-y-0.5">
+            <div id="preview-pref-name" class="text-base sm:text-lg font-extrabold text-white truncate">愛知県</div>
+            <div id="preview-boss-name" class="text-xs sm:text-sm font-extrabold text-rose-400">BOSS：織田信長</div>
+            <div id="preview-boss-stats" class="text-[11px] font-bold text-amber-200/95 leading-snug">👥 人口 約748万人 ／ ❤️ HP 640</div>
+          </div>
+        </div>
+        <div id="preview-boss-skill-tag" class="text-xs font-extrabold text-amber-200 bg-black/45 px-2.5 py-1.5 rounded-xl border border-amber-500/45"></div>
+        <button onclick="startBattleMatch()" class="game-btn-3d w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-extrabold text-sm sm:text-base tracking-wider border-2 border-amber-200 shadow-xl">
+          ⚔️ 合戦開始！（タイピング勝負）
+        </button>
+      </div>
+
+      <!-- ターゲット未選択時の出陣待機ガイド（本拠地決定後のみ表示） -->
+      <div id="battle-target-empty" class="hidden game-panel p-3.5 border-amber-400/50 text-center space-y-1 shrink-0">
+        <div class="text-2xl">🎯</div>
+        <div class="text-sm font-extrabold text-amber-200">攻め込む県を地図からえらぼう！</div>
+        <p class="text-xs text-slate-300 font-bold">黄色く光っている「おとなりの県」をタップすると敵将があらわれるよ！</p>
+      </div>
+
+      <!-- 2. そうび中の必殺技ドック（トグル開閉式・デフォルト開） -->
+      <div class="game-panel p-3 space-y-2 game-hud-glow shrink-0">
+        <button type="button" onclick="toggleBattleSection('battle-skill-body', 'skill-toggle-arrow')" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none">
+          <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+            <span>💥</span> そうび中の必殺技
+          </h3>
+          <span class="flex items-center gap-1.5">
+            <span id="battle-skill-count" class="text-xs text-sky-300 font-extrabold">0 / 47 解放</span>
+            <span id="skill-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
+          </span>
+        </button>
+
+        <div id="battle-skill-body" class="space-y-2 pt-1 border-t border-slate-700/80">
+          <div id="equipped-skill-card" onclick="openBattleSkillModal()" class="cursor-pointer hover:bg-amber-500/25 transition rounded-xl p-2.5 bg-amber-500/15 border border-amber-400/50 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-sm text-amber-200 flex items-center gap-2 min-w-0">
+                <div id="eq-skill-icon" class="w-9 h-9 rounded-xl bg-slate-900/90 border border-amber-400/60 flex items-center justify-center text-xl overflow-hidden shrink-0">⚡</div>
+                <span id="eq-skill-name" class="truncate">はじめの必殺技</span>
+              </div>
+              <span id="eq-skill-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">大ダメージ</span>
+            </div>
+            <div id="eq-skill-owner" class="text-[11px] text-amber-100/85 font-bold"></div>
+            <div id="eq-skill-desc" class="text-[11px] text-slate-300"></div>
+          </div>
+
+          <button onclick="openBattleSkillModal()" class="game-btn-3d w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-xs border-2 border-amber-100 flex items-center justify-center gap-2">
+            <span>📜</span><span>武将・必殺技一覧からえらぶ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 敵の強さ（難易度）＆タイピングレベル切替ドック（トグル開閉式・デフォルト開） -->
+      <div class="game-panel p-3 space-y-2 shrink-0">
+        <button type="button" onclick="toggleBattleSection('battle-settings-body', 'settings-toggle-arrow')" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none">
+          <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+            <span>🛡️</span> 敵の強さ・タイピング設定
+          </h3>
+          <span class="flex items-center gap-1.5">
+            <span id="battle-diff-hint" class="text-[10px] font-extrabold text-emerald-200 bg-emerald-600/35 border border-emerald-400/50 px-2 py-0.5 rounded-full">小学生おすすめ</span>
+            <span id="settings-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
+          </span>
+        </button>
+
+        <div id="battle-settings-body" class="space-y-2 pt-1.5 border-t border-slate-700/80">
+          <!-- 敵の強さ（難易度） -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-300">敵の強さ（いつでも変更OK）</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setBattleDifficulty('easy')" id="btn-bdiff-easy" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">🌱 やさしい</div>
+                <div class="text-[9px] opacity-90">ゆっくり・弱め</div>
+              </button>
+              <button onclick="setBattleDifficulty('normal')" id="btn-bdiff-normal" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">🔥 ふつう</div>
+                <div class="text-[9px] opacity-90">標準バランス</div>
+              </button>
+              <button onclick="setBattleDifficulty('hard')" id="btn-bdiff-hard" class="bdiff-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">💀 げきむず</div>
+                <div class="text-[9px] opacity-90">本気の強敵</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-700/80 pt-1.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-slate-300">⌨️ タイピングレベル</span>
+              <span class="text-[10px] font-extrabold text-rose-200 bg-rose-600/45 border border-rose-400/60 px-2 py-0.5 rounded-full">人口が多い県ほど強い！</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setBattleLevel(1)" id="btn-blv-1" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">Lv.1</div>
+                <div class="text-[10px] opacity-90">単語</div>
+              </button>
+              <button onclick="setBattleLevel(2)" id="btn-blv-2" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">Lv.2</div>
+                <div class="text-[10px] opacity-90">短文</div>
+              </button>
+              <button onclick="setBattleLevel(3)" id="btn-blv-3" class="blv-btn game-btn-3d py-1 px-1 rounded-xl border-2 text-center transition">
+                <div class="text-xs font-extrabold">Lv.3</div>
+                <div class="text-[10px] opacity-90">長文</div>
+              </button>
+            </div>
+            <p id="battle-level-desc" class="text-[10px] text-slate-300 bg-black/40 rounded-lg px-2 py-1 border border-slate-700 font-bold leading-snug">
+              県名・県庁所在地・特産品・名所・偉人・おとなりの県の単語で攻撃しよう！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 算数の「割合」メーター（トグル開閉式・デフォルト開） -->
+      <div id="battle-ratio-widget" class="hidden w-full shrink-0">
+        <div class="game-panel px-3 py-2 border border-amber-400/60 bg-slate-950/90 space-y-2">
+          <button type="button" onclick="toggleBattleSection('battle-ratio-body', 'ratio-toggle-arrow')" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none">
+            <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>📐</span> 算数の「割合」メーター
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span id="ratio-summary-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold">
+                0%（約 0.0 割）
+              </span>
+              <span id="ratio-toggle-arrow" class="text-[10px] font-extrabold text-amber-300 transition-transform duration-200" style="transform: rotate(180deg);">▼</span>
+            </span>
+          </button>
+
+          <!-- トグルで開閉する詳細エリア -->
+          <div id="battle-ratio-body" class="space-y-1.5 pt-1 border-t border-slate-700/80">
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-slate-600/80">
+                <div class="text-[9px] font-bold text-slate-300 leading-tight">もとになる数</div>
+                <div id="ratio-base-val" class="text-sm font-extrabold text-white mt-0.5">47</div>
+              </div>
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-sky-400/50">
+                <div class="text-[9px] font-bold text-sky-300 leading-tight">比べられる数</div>
+                <div id="ratio-compared-val" class="text-sm font-extrabold text-sky-200 mt-0.5">0</div>
+              </div>
+              <div class="bg-black/50 rounded-xl px-1.5 py-1.5 border border-amber-400/60">
+                <div class="text-[9px] font-bold text-amber-300 leading-tight">割合</div>
+                <div id="ratio-percent-val" class="text-sm font-extrabold text-amber-300 mt-0.5">0%</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 bg-black/40 rounded-lg py-1 px-2.5 border border-slate-700/80">
+              <span id="ratio-formula-text">0 ÷ 47 ＝ 0（0%）</span>
+              <span id="ratio-wari-badge" class="text-amber-200 font-extrabold">約 0.0 割</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 自分の都道府県 選択確認ポップアップ（画面いっぱい・枠飛び出し演出） ==================== -->
+  <div id="battle-origin-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="relative max-w-2xl w-full mt-24 sm:mt-32 mb-4">
+      <!-- 背後の黄金オーラ -->
+      <div class="pointer-events-none absolute -top-36 sm:-top-44 left-1/2 -translate-x-1/2 w-[85vw] h-[85vw] max-w-[460px] max-h-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.42)_0%,rgba(56,189,248,0.2)_45%,transparent_72%)]"></div>
+
+      <!-- 本体カード（overflow-visibleでキャラが上に大きく飛び出す！） -->
+      <div class="game-panel relative overflow-visible w-full px-5 sm:px-8 pb-6 pt-3 border-2 border-amber-400 shadow-[0_20px_60px_rgba(0,0,0,0.9)] space-y-4 text-center">
+        <!-- 枠を大きく飛び出す画面いっぱい級の特大キャラクター立ち絵 -->
+        <div class="relative z-20 -mt-36 sm:-mt-48 flex justify-center pointer-events-none">
+          <div id="origin-modal-char-img" class="w-[72vw] h-[72vw] max-w-[360px] max-h-[360px] sm:w-[420px] sm:h-[420px] sm:max-w-none sm:max-h-none flex items-center justify-center text-9xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.9)] overflow-visible">
+            🏯
+          </div>
+        </div>
+
+        <div class="relative z-10 -mt-4 space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/70 text-amber-200 text-xs font-extrabold">
+            <span>🚩</span> スタートする都道府県をえらぶ
+          </div>
+          <div id="origin-modal-region" class="text-xs sm:text-sm font-bold text-sky-300">関東地方 ／ 県庁所在地：千葉 ／ 人口 約627万人</div>
+          <h3 id="origin-modal-pref-name" class="text-3xl sm:text-4xl font-extrabold text-white tracking-wide drop-shadow">千葉県</h3>
+          <div class="text-base sm:text-lg font-extrabold text-amber-300">代表人物：<span id="origin-modal-boss-name">伊能忠敬</span></div>
+        </div>
+
+        <div class="relative z-10 rounded-2xl p-3.5 bg-black/60 border border-amber-500/50 text-left space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-200">はじめから使える必殺技</span>
+            <span id="origin-modal-skill-type" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">⏳ 足止め</span>
+          </div>
+          <div id="origin-modal-skill-name" class="text-base sm:text-lg font-extrabold text-white">🧭 日本地図の測量術</div>
+          <div id="origin-modal-skill-desc" class="text-xs sm:text-sm text-slate-300">敵の攻撃ゲージを0にして7秒間動きを止める！</div>
+        </div>
+
+        <div class="relative z-10 flex gap-3 pt-1">
+          <button onclick="closeBattleOriginModal()" class="game-btn-3d px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 font-extrabold text-sm">
+            選びなおす
+          </button>
+          <button onclick="confirmBattleOrigin()" class="game-btn-3d flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-base border-2 border-amber-100 shadow-xl">
+            🚩 この都道府県にする！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 武将・必殺技 選択ポップアップ（47都道府県キャラ図鑑・枠飛び出し大型版） ==================== -->
+  <div id="battle-skill-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="game-panel max-w-6xl w-full max-h-[94vh] flex flex-col border-2 border-amber-400 shadow-2xl overflow-hidden">
+      <!-- ヘッダー -->
+      <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#24132c] via-[#34162b] to-[#1a1328] border-b border-amber-500/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 text-xl font-extrabold flex items-center justify-center shadow">📜</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-amber-200 leading-tight">武将・必殺技をえらぶ</h3>
+            <p class="text-[11px] text-slate-300 font-bold">仲間にした都道府県の武将をタップして必殺技をそうびしよう！</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="skill-modal-progress" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-200 text-xs font-extrabold">
+            0 / 47 解放
+          </span>
+          <button onclick="closeBattleSkillModal()" class="game-btn-3d px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-100 text-xs font-extrabold">
+            ✕ とじる
+          </button>
+        </div>
+      </div>
+
+      <!-- 絞り込みフィルタータブ -->
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-950/75 border-b border-slate-700/80 flex flex-wrap items-center gap-1.5 shrink-0">
+        <button onclick="setSkillModalFilter('all')" id="skill-filter-all" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">すべて (47)</button>
+        <button onclick="setSkillModalFilter('unlocked')" id="skill-filter-unlocked" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">✨ 解放ずみ</button>
+        <button onclick="setSkillModalFilter('damage')" id="skill-filter-damage" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⚔️ 大ダメージ</button>
+        <button onclick="setSkillModalFilter('stun')" id="skill-filter-stun" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⏳ 足止め</button>
+        <button onclick="setSkillModalFilter('heal')" id="skill-filter-heal" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">💚 回復</button>
+        <button onclick="setSkillModalFilter('buff')" id="skill-filter-buff" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🔥 強化</button>
+        <button onclick="setSkillModalFilter('barrier')" id="skill-filter-barrier" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🛡️ 鉄壁バリア</button>
+        <button onclick="setSkillModalFilter('counter')" id="skill-filter-counter" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⚡ カウンター</button>
+        <button onclick="setSkillModalFilter('debuff')" id="skill-filter-debuff" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">🌪️ 弱体化</button>
+        <button onclick="setSkillModalFilter('slow')" id="skill-filter-slow" class="skill-filter-btn px-3 py-1 rounded-xl text-xs font-extrabold transition">⏱️ スロー</button>
+      </div>
+
+      <!-- 47都道府県キャラクターカード一覧（上余白を確保してキャラが枠から飛び出す！） -->
+      <div id="battle-skill-grid" class="px-4 sm:px-6 pt-10 pb-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-10">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 武将・必殺技 装備確認ポップアップ（枠からはみ出る特大立ち絵！） ==================== -->
+  <div id="battle-skill-confirm-modal" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-[60] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="relative max-w-2xl w-full mt-24 sm:mt-32 mb-4">
+      <!-- 背後の黄金オーラ -->
+      <div class="pointer-events-none absolute -top-36 sm:-top-44 left-1/2 -translate-x-1/2 w-[85vw] h-[85vw] max-w-[460px] max-h-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.46)_0%,rgba(244,63,94,0.2)_45%,transparent_72%)]"></div>
+
+      <!-- 本体カード（overflow-visibleでキャラが枠から大きく飛び出す！） -->
+      <div class="game-panel relative overflow-visible w-full px-5 sm:px-8 pb-6 pt-3 border-2 border-amber-400 shadow-[0_20px_60px_rgba(0,0,0,0.92)] space-y-4 text-center">
+        <!-- 枠から大きくはみ出す特大キャラクター立ち絵 -->
+        <div class="relative z-20 -mt-36 sm:-mt-48 flex justify-center pointer-events-none">
+          <div id="skill-confirm-char-img" class="w-[74vw] h-[74vw] max-w-[370px] max-h-[370px] sm:w-[430px] sm:h-[430px] sm:max-w-none sm:max-h-none flex items-center justify-center text-9xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.92)] overflow-visible">
+            🏯
+          </div>
+        </div>
+
+        <div class="relative z-10 -mt-4 space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/70 text-amber-200 text-xs font-extrabold">
+            <span>⚡</span> 必殺技・相棒武将をそうびする
+          </div>
+          <div id="skill-confirm-region" class="text-xs sm:text-sm font-bold text-sky-300">関東地方 ／ 県庁所在地：千葉</div>
+          <h3 id="skill-confirm-pref-name" class="text-3xl sm:text-4xl font-extrabold text-white tracking-wide drop-shadow">千葉県</h3>
+          <div class="text-base sm:text-lg font-extrabold text-amber-300">武将・偉人：<span id="skill-confirm-boss-name">伊能忠敬</span></div>
+        </div>
+
+        <div class="relative z-10 rounded-2xl p-3.5 bg-black/60 border border-amber-500/50 text-left space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-200">そうびする必殺技</span>
+            <span id="skill-confirm-type" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">⏳ 足止め</span>
+          </div>
+          <div id="skill-confirm-skill-name" class="text-base sm:text-lg font-extrabold text-white">🧭 日本地図の測量術</div>
+          <div id="skill-confirm-skill-desc" class="text-xs sm:text-sm text-slate-300">敵の攻撃ゲージを0にして7秒間動きを止める！</div>
+        </div>
+
+        <div class="relative z-10 flex gap-3 pt-1">
+          <button onclick="closeBattleSkillConfirmModal()" class="game-btn-3d px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 font-extrabold text-sm">
+            もどる
+          </button>
+          <button onclick="confirmEquipBattleSkill()" class="game-btn-3d flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-base border-2 border-amber-100 shadow-xl">
+            ⚡ この武将をそうびする！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 先生用：授業URL発行モーダル ==================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-1.5">
+          <span>🔗</span> 先生用：授業スタートURL発行
+        </h3>
+        <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        授業で使いたいモードや範囲を選んでURLをコピーし、Classroom等に貼ると、子どもが迷わずその画面からスタートできます。
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">最初に開くモード</label>
+          <select id="url-gen-mode" onchange="updateGeneratedURL()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+            <option value="quiz">🎯 クイズモード（即スタート）</option>
+            <option value="battle">⚔️ 陣取りタイピングバトル</option>
+            <option value="explore">🔍 たんけんモード</option>
+            <option value="board">🖥️ 電子黒板モード</option>
+            <option value="blank">📄 白地図メーカー</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">範囲・ズーム地方</label>
+          <select id="url-gen-scope" onchange="updateGeneratedURL()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+            <option value="all">全国</option>
+            <option value="hokkaido_tohoku">北海道・東北地方</option>
+            <option value="kanto">関東地方</option>
+            <option value="chubu">中部地方</option>
+            <option value="kinki">近畿地方</option>
+            <option value="chugoku_shikoku">中国・四国地方</option>
+            <option value="kyushu">九州・沖縄地方</option>
+            <option value="tricky">よくある間違い特訓</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">文字の表示レベル</label>
+          <select id="url-gen-text" onchange="updateGeneratedURL()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+            <option value="kanji">漢字</option>
+            <option value="hiragana">ひらがな</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 rounded-xl p-2.5 border border-slate-200">
+        <input type="text" id="generated-url-input" readonly class="w-full bg-transparent text-[11px] font-mono text-slate-700 focus:outline-none">
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="copyGeneratedURL()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow">
+          📋 URLをコピーする
+        </button>
+        <button onclick="closeTeacherModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+          とじる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 陣取りタイピングバトル・アリーナモーダル ==================== -->
+  <div id="battle-arena-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+    <div id="battle-arena-card" class="relative bg-[#14101d] text-white rounded-3xl max-w-3xl w-full border-2 border-amber-500/70 shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- 上部バー：戦場名＆レベル切替＆撤退 -->
+      <div class="px-4 py-2 bg-gradient-to-r from-[#1f1629] via-[#2c192b] to-[#1f1629] border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-gradient-to-r from-red-700 to-amber-600 text-amber-100 text-[11px] font-extrabold border border-amber-300/40 shadow">⚔️ 合戦</span>
+          <span id="arena-pref-title" class="text-sm sm:text-base font-extrabold text-amber-200 tracking-wide">愛知県 の戦い</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center bg-black/50 rounded-lg p-0.5 border border-amber-500/40 text-[11px] font-bold">
+            <button onclick="setBattleLevel(1, true)" id="arena-lv-1" class="px-2 py-1 rounded-md transition">Lv1</button>
+            <button onclick="setBattleLevel(2, true)" id="arena-lv-2" class="px-2 py-1 rounded-md transition">Lv2</button>
+            <button onclick="setBattleLevel(3, true)" id="arena-lv-3" class="px-2 py-1 rounded-md transition">Lv3</button>
+          </div>
+          <button onclick="retreatBattle()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-100">
+            撤退
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== ポケモン風 × 戦国城下町 バトルステージ ==================== -->
+      <div id="battle-stage" class="wafu-stage relative w-full h-[290px] sm:h-[345px] overflow-hidden select-none">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-85" viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice">
+          <circle cx="625" cy="76" r="38" fill="#fef08a" opacity="0.88" />
+          <circle cx="625" cy="76" r="54" fill="#fde047" opacity="0.18" />
+          <path d="M0 230 Q140 165 290 215 T580 205 T800 225 L800 320 L0 320 Z" fill="#231428" opacity="0.85" />
+          <g fill="#120b18" opacity="0.92">
+            <polygon points="355,220 445,220 432,188 368,188" />
+            <polygon points="348,190 452,190 438,176 362,176" />
+            <rect x="374" y="156" width="52" height="22" />
+            <polygon points="362,158 438,158 424,145 376,145" />
+            <rect x="384" y="128" width="32" height="19" />
+            <polygon points="374,130 426,130 400,112" />
+            <path d="M0 242 L55 222 L115 242 L150 226 L210 242 L260 228 L320 242 L320 260 L0 260 Z" />
+            <path d="M490 242 L545 224 L610 242 L670 220 L740 242 L800 228 L800 260 L490 260 Z" />
+          </g>
+          <line x1="0" y1="242" x2="800" y2="242" stroke="#d4af37" stroke-opacity="0.25" stroke-width="1.5" />
+        </svg>
+
+        <!-- 右下：敵ボス ステータスプレート -->
+        <div id="arena-enemy-box" class="wafu-plate absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-[56%] max-w-[310px] rounded-2xl p-2.5 sm:p-3 z-10">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-rose-700 text-amber-100 text-[9px] font-extrabold shrink-0">敵将</span>
+              <div id="arena-boss-name" class="font-extrabold text-xs sm:text-sm text-amber-100 truncate">織田信長</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="arena-stun-badge" class="hidden px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold animate-pulse">⏳ 封印中</span>
+              <span id="arena-debuff-badge" class="hidden px-1.5 py-0.5 rounded bg-purple-400 text-slate-950 text-[9px] font-extrabold animate-pulse">🌪️ 弱体中</span>
+              <span id="arena-slow-badge" class="hidden px-1.5 py-0.5 rounded bg-teal-300 text-slate-950 text-[9px] font-extrabold animate-pulse">⏱️ スロー</span>
+            </div>
+          </div>
+          <div id="arena-boss-pop" class="text-[10px] font-bold text-amber-300/90 mb-1">👥 人口 約748万人　★★★★☆</div>
+          <div class="mb-1.5">
+            <div class="flex justify-between text-[10px] font-bold text-amber-200/80 mb-0.5">
+              <span>体力</span>
+              <span id="arena-enemy-hp-text" class="font-mono">430 / 430</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-amber-500/40">
+              <div id="arena-enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[9px] font-bold text-amber-300/90 mb-0.5">
+              <span>敵の攻撃</span>
+              <span id="arena-enemy-atk-label">チャージ中...</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+              <div id="arena-enemy-atk-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右上奥：敵ボス キャラクター表示（丸枠なし・超大型立ち絵） -->
+        <div id="arena-enemy-sprite-wrap" class="absolute -top-1 right-1 sm:-top-2 sm:right-5 flex flex-col items-center z-10 pointer-events-none">
+          <div id="arena-enemy-sprite" class="relative flex flex-col items-center animate-char-idle">
+            <div id="arena-boss-icon" class="w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center text-7xl sm:text-8xl drop-shadow-[0_10px_18px_rgba(0,0,0,0.92)] relative z-10 overflow-visible">🔥</div>
+          </div>
+          <div class="wafu-pedestal w-40 sm:w-52 h-7 -mt-6 rounded-full"></div>
+        </div>
+
+        <!-- 左下手前：自分の相棒武将（丸枠なし・超大型立ち絵） -->
+        <div id="arena-player-sprite-wrap" class="absolute bottom-0 left-1 sm:bottom-0 sm:left-5 flex flex-col items-center z-10 pointer-events-none">
+          <div id="arena-player-sprite" class="relative flex flex-col items-center animate-char-idle" style="animation-delay: -1.1s;">
+            <div id="arena-ally-icon" class="w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center text-7xl sm:text-8xl drop-shadow-[0_10px_18px_rgba(0,0,0,0.92)] relative z-10 overflow-visible">⚔️</div>
+            <span id="arena-ally-tag" class="-mt-4 px-3 py-0.5 rounded-full bg-slate-950/90 border border-sky-400/80 text-[11px] font-extrabold text-sky-200 shadow-lg relative z-20">相棒：徳川家康</span>
+          </div>
+          <div class="wafu-pedestal w-44 sm:w-56 h-7 -mt-2 rounded-full"></div>
+        </div>
+
+        <!-- 左上：自分（プレイヤー軍）ステータスプレート -->
+        <div id="arena-player-box" class="wafu-plate absolute top-3 left-3 sm:top-4 sm:left-4 w-[55%] max-w-[305px] rounded-2xl p-2.5 sm:p-3 z-10">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <div class="font-extrabold text-xs sm:text-sm text-sky-200 flex items-center gap-1 truncate">
+              <span>🛡️</span> あなたの軍
+              <span id="arena-buff-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[9px] font-extrabold">🔥 1.5倍!</span>
+              <span id="arena-barrier-badge" class="hidden px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[9px] font-extrabold">🛡️ バリア×2</span>
+              <span id="arena-counter-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[9px] font-extrabold animate-pulse">⚡ 反撃待機</span>
+            </div>
+            <div id="arena-combo-badge" class="text-[11px] font-extrabold text-amber-300 shrink-0">0 COMBO</div>
+          </div>
+          <div id="arena-player-power" class="text-[10px] font-bold text-sky-300/90 mb-1">👥 総兵力 627万人　⚔️ 攻撃 1.55倍</div>
+          <div class="mb-1.5">
+            <div class="flex justify-between text-[10px] font-bold text-slate-200 mb-0.5">
+              <span>体力</span>
+              <span id="arena-player-hp-text" class="font-mono">150 / 150</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-sky-400/40">
+              <div id="arena-player-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-200" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between text-[9px] font-bold text-amber-200 mb-0.5">
+                <span id="arena-skill-label" class="truncate">💥 必殺技</span>
+                <span id="arena-sp-text" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-amber-500/40">
+                <div id="arena-sp-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-200" style="width: 0%;"></div>
+              </div>
+            </div>
+            <button onclick="triggerSpecialSkill()" id="btn-trigger-skill" disabled class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-[11px] font-extrabold transition whitespace-nowrap">
+              Space 必殺!
+            </button>
+          </div>
+        </div>
+
+        <canvas id="battle-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+        <div id="battle-popup-layer" class="absolute inset-0 pointer-events-none z-25 overflow-hidden"></div>
+      </div>
+
+      <!-- 下部：和風巻物 タイピング・コマンドウィンドウ -->
+      <div class="p-3 sm:p-4 bg-[#1c1421] border-t-2 border-amber-600/60 space-y-2">
+        <!-- 必殺技SP100%時：見逃さない特大アピールバナー（Spaceキーまたはクリックで即発動！） -->
+        <button type="button" onclick="triggerSpecialSkill()" id="arena-sp-ready-banner" class="hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-sm sm:text-base border-2 border-white shadow-[0_0_25px_rgba(251,191,36,0.9)] animate-pulse flex items-center justify-center gap-2 cursor-pointer">
+          <span class="text-xl">💥</span>
+          <span id="arena-sp-ready-text">必殺技OK！［Spaceキー］またはタップで発動！</span>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-950 text-amber-300 text-xs font-mono">SPACE</span>
+        </button>
+
+        <div id="arena-typing-area" class="wafu-scroll rounded-2xl px-4 py-3 sm:py-3.5 text-center space-y-1.5 transition-all">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <div id="arena-log" class="text-[11px] sm:text-xs font-extrabold text-amber-900 bg-amber-200/60 inline-block px-3 py-0.5 rounded-full">
+              敵将があらわれた！タイピングで攻撃しよう！
+            </div>
+            <!-- 打たない補足情報（おとなりの県・人口など）はここに別枠で表示 -->
+            <div id="arena-word-tag" class="hidden text-[11px] sm:text-xs font-extrabold text-white bg-indigo-600 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full shadow-sm">
+              🏷️ おとなりの県
+            </div>
+          </div>
+          <div id="arena-word-display" class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-wide leading-snug">
+            群馬県の県庁所在地は前橋市だ
+          </div>
+          <div id="arena-kana-display" class="text-xs sm:text-sm text-amber-900/80 font-bold tracking-wider">
+            ぐんまけんのけんちょうしょざいちはまえばししだ
+          </div>
+          <div id="arena-romaji-display" class="font-mono text-lg sm:text-2xl font-extrabold tracking-wider bg-slate-900 rounded-xl px-3 py-2 border-2 border-amber-700/60 break-all leading-relaxed shadow-inner">
+          </div>
+          <div class="flex items-center justify-center pt-0.5">
+            <input type="text" id="arena-mobile-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="タブレット等はここをタップして入力" class="sm:hidden w-full max-w-xs rounded-xl bg-white border border-amber-700/40 px-3 py-1.5 text-center text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <p class="hidden sm:block text-[11px] font-bold text-amber-950/65">※半角英数でそのままタイピング！（SP100%で Space キーを押すと必殺技発動！）</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 必殺技カットイン演出オーバーレイ -->
+      <div id="arena-special-overlay" class="hidden absolute inset-0 bg-gradient-to-r from-amber-600/95 via-rose-600/95 to-indigo-700/95 flex flex-col items-center justify-center z-30 p-4 text-center">
+        <div id="arena-special-icon" class="text-6xl mb-2 drop-shadow-lg flex items-center justify-center">🔥</div>
+        <div class="text-xs font-extrabold tracking-widest text-amber-200 mb-1">SPECIAL SKILL!</div>
+        <div id="arena-special-title" class="text-2xl sm:text-3xl font-extrabold text-white drop-shadow">天下布武！</div>
+        <div id="arena-special-effect" class="text-sm font-bold text-amber-100 mt-1">敵に大ダメージ！</div>
+      </div>
+
+      <!-- 勝敗結果オーバーレイ（透かしを廃止し、完全不透明パネルでくっきり表示） -->
+      <div id="arena-result-overlay" class="hidden absolute inset-0 bg-[#0b1020] flex flex-col items-center justify-center z-40 p-5 sm:p-7 text-center overflow-y-auto">
+        <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1a1630] via-[#131126] to-[#0d0d1c] border-2 border-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.25)] p-5 sm:p-6 flex flex-col items-center space-y-3.5">
+          <!-- 勝利キャラ／結果ビジュアル -->
+          <div class="flex items-center justify-center gap-3">
+            <div id="arena-res-char" class="hidden w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center drop-shadow-[0_8px_16px_rgba(0,0,0,0.9)]"></div>
+            <div id="arena-res-emoji" class="text-6xl drop-shadow">🏆</div>
+          </div>
+          <h3 id="arena-res-title" class="text-2xl sm:text-3xl font-extrabold text-amber-300 drop-shadow">制圧成功！</h3>
+          <p id="arena-res-desc" class="text-sm text-slate-100 font-bold max-w-md leading-relaxed"></p>
+          <!-- 総兵力＆攻撃力・HP パワーアップ演出ボックス -->
+          <div id="arena-res-growth" class="hidden bg-[#0f2238] border-2 border-sky-400/80 rounded-2xl p-3.5 w-full space-y-1.5">
+            <div class="text-xs font-extrabold text-sky-300">📈 自軍がパワーアップした！</div>
+            <div id="arena-res-growth-pop" class="text-sm font-extrabold text-white"></div>
+            <div id="arena-res-growth-stats" class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold text-amber-300"></div>
+          </div>
+          <div id="arena-res-reward" class="hidden bg-[#2b1d12] border-2 border-amber-400/80 rounded-2xl p-3.5 w-full space-y-1">
+            <div class="text-xs font-extrabold text-amber-300">✨ 新しい必殺技をゲット！</div>
+            <div id="arena-res-skill-name" class="text-base font-extrabold text-white"></div>
+            <div id="arena-res-skill-desc" class="text-xs text-amber-100/90 font-bold"></div>
+          </div>
+          <div class="flex gap-3 pt-2 w-full justify-center">
+            <button onclick="closeBattleArena(true)" id="btn-arena-next" class="game-btn-3d px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-sm sm:text-base border-2 border-amber-100 shadow-lg">
+              🗺️ 地図にもどる
+            </button>
+            <button onclick="startBattleMatch()" id="btn-arena-retry" class="hidden game-btn-3d px-7 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base border-2 border-rose-300 shadow-lg">
+              🔥 もういちど挑む
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 天下統一 盛大お祝いモーダル（花吹雪＆相棒キャラ） ==================== -->
+  <div id="tenka-celebration-modal" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-[70] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <!-- 全画面 花吹雪・紙吹雪Canvas -->
+    <canvas id="tenka-confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <div class="relative z-20 max-w-2xl w-full my-auto">
+      <!-- 背後の特大黄金オーラ -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[90vw] h-[90vw] max-w-[520px] max-h-[520px] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.45)_0%,rgba(244,114,182,0.22)_45%,transparent_72%)]"></div>
+
+      <div class="game-panel relative overflow-visible w-full px-5 sm:px-8 py-6 border-[3px] border-amber-300 shadow-[0_0_60px_rgba(251,191,36,0.45)] text-center space-y-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold tracking-widest shadow">
+            <span>🌸</span><span>47都道府県 完全制覇</span><span>🌸</span>
+          </div>
+          <h2 class="text-4xl sm:text-5xl font-extrabold tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 via-amber-300 to-amber-500 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)] pt-1">
+            👑 天下統一 👑
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-100 font-bold">
+            日本全国すべての都道府県を制圧した！おめでとう！！
+          </p>
+        </div>
+
+        <!-- 一緒に戦ってきたキャラクター並び（本拠地＆そうび中相棒） -->
+        <div id="tenka-chars-stage" class="flex items-end justify-center gap-3 sm:gap-6 py-2 min-h-[190px] sm:min-h-[230px]">
+          <!-- JSで動的描画 -->
+        </div>
+
+        <!-- 達成記録サマリー -->
+        <div class="grid grid-cols-3 gap-2 bg-black/55 rounded-2xl p-3 border border-amber-400/50 text-center">
+          <div>
+            <div class="text-[10px] font-bold text-amber-300">制圧都道府県</div>
+            <div class="text-base sm:text-lg font-extrabold text-white mt-0.5">47 / 47</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-sky-300">最終総兵力</div>
+            <div id="tenka-total-pop" class="text-base sm:text-lg font-extrabold text-white mt-0.5">12,500万人</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-emerald-300">最終クリア設定</div>
+            <div id="tenka-clear-mode" class="text-xs sm:text-sm font-extrabold text-emerald-200 mt-1">🔥 ふつう / Lv.1</div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-200 font-bold leading-relaxed">
+          これからは全国どの都道府県とも自由に再戦できるよ！<br>
+          別の難易度やタイピングレベルでも、ぜひ挑戦してみてね！
+        </p>
+
+        <div class="flex flex-wrap gap-3 justify-center pt-1">
+          <button type="button" onclick="closeTenkaCelebrationModal()" class="game-btn-3d px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-base border-2 border-amber-100 shadow-xl">
+            🗺️ 統一した日本地図を見る！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
+  <script src="main.js?v=11"></script>
+  <script src="battle.js?v=8"></script>
+</body>
+</html>

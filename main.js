@@ -766,6 +766,8 @@ function renderMap() {
       const fy = coords.reduce((sum, c) => sum + c.cy, 0) / coords.length + (f.dy || 0);
 
       const tg = document.createElementNS(svgNS, 'g');
+      tg.setAttribute('id', `terrain-map-item-${f.id}`);
+      tg.setAttribute('class', 'terrain-map-item');
       const pill = document.createElementNS(svgNS, 'rect');
       const shortName = f.name.replace(/\(.*\)/, '');
       const pillW = shortName.length * 10.5 + 22;
@@ -924,6 +926,15 @@ function toggleExploreTerrainItem(itemId) {
   const isHidden = descEl.classList.toggle('hidden');
   if (arrowEl) {
     arrowEl.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+  }
+
+  // 地図上の該当する山脈・川ラベルを滑らかに拡大＆最前面へ
+  const mapItem = document.getElementById(`terrain-map-item-${itemId}`);
+  if (mapItem) {
+    mapItem.classList.toggle('terrain-map-item-active', !isHidden);
+    if (!isHidden && mapItem.parentNode) {
+      mapItem.parentNode.appendChild(mapItem);
+    }
   }
 }
 

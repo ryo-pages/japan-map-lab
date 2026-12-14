@@ -291,3 +291,15 @@ body {
   animation: tenkaOutlineEase 4.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   will-change: opacity;
 }
+
+
+/* たんけんモード：山脈・川トグルを開いたときに地図上の該当ラベルを滑らかに拡大 */
+.terrain-map-item {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+.terrain-map-item-active {
+  transform: scale(1.42);
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
+}
