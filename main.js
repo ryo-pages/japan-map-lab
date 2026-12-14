@@ -61,7 +61,7 @@ const mapPanZoom = {
 const TRICKY_IDS = ['tottori', 'shimane', 'ibaraki', 'ehime', 'niigata', 'gifu', 'shiga', 'gunma', 'tochigi', 'fukui', 'fukushima', 'fukuoka'];
 
 const PREFECTURES = [
-  { code: 1, id: 'hokkaido', name: '北海道', short: '北海道', kana: 'ほっかいどう', capital: '札幌', pop: 509, region: 'hokkaido', icon: '🐮', specialty: 'じゃがいも・酪農', trivia: '日本でいちばん面積が広く、おいしい農産物や海の幸がいっぱい！', kanjiTip: '「北」の書き順に気をつけよう。道は1つだけだよ。', neighbors: ['aomori'], labelOffset: { x: 0, y: 12 } },
+  { code: 1, id: 'hokkaido', name: '北海道', short: '北海道', kana: 'ほっかいどう', capital: '札幌', pop: 509, region: 'hokkaido', icon: '🐮', specialty: 'じゃがいも・酪農', trivia: '日本でいちばん面積が広く、おいしい農産物や海の幸がいっぱい！', kanjiTip: '「北」の書き順に気をつけよう。道は1つだけだよ。', neighbors: ['aomori'], labelOffset: { x: 18, y: -6 } },
   { code: 2, id: 'aomori', name: '青森県', short: '青森', kana: 'あおもりけん', capital: '青森', pop: 118, region: 'tohoku', icon: '🍎', specialty: 'りんご・ねぶた祭', trivia: '本州のいちばん北にあり、りんごの生産量が日本一！', kanjiTip: '「森」は木が3つ。', neighbors: ['hokkaido', 'akita', 'iwate'], labelOffset: { x: 0, y: 6 } },
   { code: 5, id: 'akita', name: '秋田県', short: '秋田', kana: 'あきたけん', capital: '秋田', pop: 91, region: 'tohoku', icon: '👹', specialty: 'あきたこまち・なまはげ', trivia: '日本海に面していて、おいしいお米や「なまはげ」が有名だよ。', kanjiTip: '「秋」と「田」で覚えやすいね。', neighbors: ['aomori', 'iwate', 'yamagata', 'miyagi'] },
   { code: 3, id: 'iwate', name: '岩手県', short: '岩手', kana: 'いわてけん', capital: '盛岡', pop: 116, region: 'tohoku', icon: '🍜', specialty: 'わんこそば・平泉', trivia: '北海道のつぎに面積が広い県！世界遺産の平泉があるよ。', kanjiTip: '「岩」は山の下に石。', neighbors: ['aomori', 'akita', 'miyagi'] },
@@ -546,6 +546,12 @@ function computePrefectureGeometries() {
       bbox: bestBox
     };
   });
+
+  // 東京は離島の影響で中心が南の海にずれるため、本州側（埼玉・神奈川の間）に補正
+  if (prefGeometry.tokyo && prefGeometry.saitama && prefGeometry.kanagawa) {
+    prefGeometry.tokyo.cx = prefGeometry.saitama.cx * 0.52 + prefGeometry.kanagawa.cx * 0.48;
+    prefGeometry.tokyo.cy = prefGeometry.saitama.cy * 0.44 + prefGeometry.kanagawa.cy * 0.56;
+  }
 }
 
 function computeRegionViewBoxes() {
@@ -791,6 +797,15 @@ function renderMap() {
   document.getElementById('legend-regions').classList.toggle('hidden', (state.mode === 'explore' && state.layers.heatmap) || state.mode === 'battle');
   document.getElementById('legend-heatmap').classList.toggle('hidden', !(state.mode === 'explore' && state.layers.heatmap));
   document.getElementById('legend-battle').classList.toggle('hidden', state.mode !== 'battle');
+
+  const isTenkaUnified = state.mode === 'battle' && state.battle.conquered.length >= 47;
+  const tenkaAuraLayer = document.getElementById('tenka-aura-layer');
+  if (tenkaAuraLayer) {
+    tenkaAuraLayer.classList.toggle('hidden', !isTenkaUnified);
+  }
+  if (prefLayer) {
+    prefLayer.classList.toggle('tenka-map-glow', isTenkaUnified);
+  }
 }
 
 // =========================================================================

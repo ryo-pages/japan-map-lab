@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
   <!-- 専用スタイルシート -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col overflow-x-hidden bg-[#08101f]">
 
@@ -331,6 +331,10 @@
           </defs>
           <rect id="svg-sea-bg" x="0" y="0" width="1000" height="1000" fill="url(#battle-sea-grad)" />
           <rect id="svg-sea-grid" x="0" y="0" width="1000" height="1000" fill="url(#sea-grid-dark)" pointer-events="none" />
+          <g id="tenka-aura-layer" class="hidden tenka-aura-pulse" pointer-events="none">
+            <rect x="28" y="28" width="944" height="944" rx="28" fill="none" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.85" />
+            <rect x="38" y="38" width="924" height="924" rx="22" fill="none" stroke="#fef08a" stroke-width="1" stroke-dasharray="10 6" stroke-opacity="0.65" />
+          </g>
           <g id="prefectures-layer" filter="url(#island-shadow)"></g>
           <g id="terrain-layer" class="hidden" pointer-events="none"></g>
           <g id="icons-layer" class="hidden" pointer-events="none"></g>
@@ -1353,7 +1357,7 @@
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <!-- ==================== JavaScript（役割ごとに分割読み込み） ==================== -->
-  <script src="main.js?v=8"></script>
+  <script src="main.js?v=9"></script>
   <script src="battle.js?v=8"></script>
 </body>
 </html>
