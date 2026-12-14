@@ -274,34 +274,128 @@ function saveData() {
 }
 
 // =========================================================================
-// 3. 効果音・バトルBGM（bgm.mp3）・透過PNGキャラ自動表示（images/{id}.png）
+// 3. 効果音・和風ゲームBGM（Tone.js内蔵）・透過PNGキャラ自動表示
 // =========================================================================
 let synth = null;
-let battleBgm = null;
+let bgmLeadSynth = null;
+let bgmBassSynth = null;
+let bgmTimerId = null;
+let bgmCurrentTrack = null; // 'map' | 'battle'
+let bgmStep = 0;
+let lastSoundTime = 0;
+
+function ensureSynths() {
+  if (typeof Tone === 'undefined') return false;
+  try {
+    if (!synth) {
+      synth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.005, decay: 0.12, sustain: 0.1, release: 0.2 }
+      }).toDestination();
+      synth.volume.value = -8;
+    }
+    if (!bgmLeadSynth) {
+      bgmLeadSynth = new Tone.Synth({
+        oscillator: { type: 'square' },
+        envelope: { attack: 0.01, decay: 0.15, sustain: 0.15, release: 0.15 }
+      }).toDestination();
+      bgmLeadSynth.volume.value = -21;
+    }
+    if (!bgmBassSynth) {
+      bgmBassSynth = new Tone.Synth({
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.01, decay: 0.2, sustain: 0.2, release: 0.2 }
+      }).toDestination();
+      bgmBassSynth.volume.value = -19;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// 和風ヨナ抜き音階ベースの2種類のBGMパターン
+const BGM_TRACKS = {
+  // 落ち着いた冒険・日本地図マップ用BGM（ゆったり）
+  map: {
+    intervalMs: 260,
+    lead: [
+      'D5', null, 'E5', 'G5', 'A5', null, 'G5', 'E5',
+      'D5', null, 'B4', 'D5', 'E5', null, null, null,
+      'G5', null, 'A5', 'B5', 'A5', null, 'G5', 'E5',
+      'D5', 'E5', 'G5', 'E5', 'D5', null, null, null
+    ],
+    bass: [
+      'D3', null, null, null, 'A2', null, null, null,
+      'B2', null, null, null, 'E3', null, 'A2', null,
+      'G2', null, null, null, 'D3', null, null, null,
+      'G2', null, 'A2', null, 'D3', null, null, null
+    ]
+  },
+  // 熱い戦国・和風タイピングバトル用BGM（アップテンポ）
+  battle: {
+    intervalMs: 155,
+    lead: [
+      'E5', 'E5', 'G5', 'A5', 'B5', null, 'A5', 'G5',
+      'E5', 'D5', 'E5', 'G5', 'A5', null, 'G5', null,
+      'B5', 'B5', 'D6', 'B5', 'A5', 'G5', 'E5', 'G5',
+      'A5', 'G5', 'E5', 'D5', 'E5', null, null, null
+    ],
+    bass: [
+      'E2', 'E3', 'E2', 'E3', 'G2', 'G3', 'A2', 'A3',
+      'E2', 'E3', 'D2', 'D3', 'A2', 'A3', 'B2', 'B3',
+      'C3', 'C4', 'D3', 'D4', 'E3', 'E4', 'G2', 'G3',
+      'A2', 'A3', 'B2', 'B3', 'E2', 'E3', 'E2', null
+    ]
+  }
+};
+
+function startBgmTrack(trackName) {
+  if (!state.soundOn) return;
+  if (bgmCurrentTrack === trackName && bgmTimerId) return;
+  stopAllBgm();
+  if (!ensureSynths()) return;
+
+  const track = BGM_TRACKS[trackName];
+  if (!track) return;
+  bgmCurrentTrack = trackName;
+  bgmStep = 0;
+
+  bgmTimerId = setInterval(() => {
+    if (!state.soundOn) {
+      stopAllBgm();
+      return;
+    }
+    try {
+      const idx = bgmStep % track.lead.length;
+      const lNote = track.lead[idx];
+      const bNote = track.bass[idx];
+      const now = Tone.now();
+      if (lNote && bgmLeadSynth) bgmLeadSynth.triggerAttackRelease(lNote, '16n', now);
+      if (bNote && bgmBassSynth) bgmBassSynth.triggerAttackRelease(bNote, '8n', now);
+      bgmStep++;
+    } catch (e) {}
+  }, track.intervalMs);
+}
+
+function stopAllBgm() {
+  if (bgmTimerId) {
+    clearInterval(bgmTimerId);
+    bgmTimerId = null;
+  }
+  bgmCurrentTrack = null;
+}
 
 function playBattleBgm() {
-  if (!state.soundOn) return;
-  try {
-    if (!battleBgm) {
-      battleBgm = new Audio('bgm.mp3');
-      battleBgm.loop = true;
-      battleBgm.volume = 0.35;
-    }
-    battleBgm.currentTime = 0;
-    const p = battleBgm.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {});
-    }
-  } catch (e) {}
+  startBgmTrack('battle');
 }
 
 function stopBattleBgm() {
-  try {
-    if (battleBgm) {
-      battleBgm.pause();
-      battleBgm.currentTime = 0;
-    }
-  } catch (e) {}
+  if (state.soundOn) {
+    startBgmTrack('map');
+  } else {
+    stopAllBgm();
+  }
 }
 
 function renderCharVisual(containerEl, prefId, fallbackEmoji, imgClass = 'w-full h-full object-contain p-1') {
@@ -318,29 +412,51 @@ function renderCharVisual(containerEl, prefId, fallbackEmoji, imgClass = 'w-full
 }
 
 function playSound(type) {
-  if (!state.soundOn || typeof Tone === 'undefined') return;
+  if (!state.soundOn || !ensureSynths()) return;
   try {
-    if (!synth) {
-      synth = new Tone.PolySynth(Tone.Synth).toDestination();
-      synth.volume.value = -8;
-    }
+    const nowMs = Date.now();
+    // 同じタイミングでの二重発音を防止
+    if (type === 'click' && nowMs - lastSoundTime < 45) return;
+    lastSoundTime = nowMs;
+
     const now = Tone.now();
     if (type === 'click') {
-      synth.triggerAttackRelease('C5', '32n', now);
+      synth.triggerAttackRelease('G5', '64n', now);
+    } else if (type === 'type') {
+      synth.triggerAttackRelease('C6', '64n', now);
+    } else if (type === 'toggle') {
+      synth.triggerAttackRelease('E5', '32n', now);
     } else if (type === 'correct') {
       synth.triggerAttackRelease('E5', '16n', now);
-      synth.triggerAttackRelease('G5', '8n', now + 0.08);
+      synth.triggerAttackRelease('G5', '8n', now + 0.07);
     } else if (type === 'wrong') {
       synth.triggerAttackRelease('C3', '16n', now);
-      synth.triggerAttackRelease('B2', '8n', now + 0.1);
+      synth.triggerAttackRelease('B2', '8n', now + 0.09);
+    } else if (type === 'skill') {
+      synth.triggerAttackRelease('D5', '32n', now);
+      synth.triggerAttackRelease('A5', '32n', now + 0.06);
+      synth.triggerAttackRelease('D6', '8n', now + 0.12);
+    } else if (type === 'heal') {
+      synth.triggerAttackRelease('G5', '32n', now);
+      synth.triggerAttackRelease('B5', '32n', now + 0.07);
+      synth.triggerAttackRelease('D6', '8n', now + 0.14);
     } else if (type === 'fanfare') {
       synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
-      synth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.15);
+      synth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.14);
     }
   } catch (e) {
     console.warn('Audio playback skipped:', e);
   }
 }
+
+// 画面上のすべてのボタン操作に自動でクリック音を付与（押し心地UP！）
+document.addEventListener('click', (e) => {
+  if (!state.soundOn) return;
+  const target = e.target && e.target.closest ? e.target.closest('button, select, input[type="checkbox"]') : null;
+  if (target) {
+    playSound('click');
+  }
+}, true);
 
 async function toggleSound() {
   state.soundOn = !state.soundOn;
@@ -358,9 +474,9 @@ async function toggleSound() {
       titleBtn.classList.add('bg-amber-400', 'text-slate-950', 'border-amber-200');
       titleBtn.classList.remove('bg-slate-800', 'text-white', 'border-slate-500');
     }
-    playSound('click');
-    if (state.battle.inArena) playBattleBgm();
-    showToast('🔊 効果音・BGMをONにしました');
+    playSound('correct');
+    startBgmTrack(state.battle.inArena ? 'battle' : 'map');
+    showToast('🔊 効果音・和風BGMをONにしました');
   } else {
     btn.textContent = '🔇';
     btn.classList.remove('bg-amber-400', 'text-slate-950', 'border-amber-200');
@@ -370,7 +486,7 @@ async function toggleSound() {
       titleBtn.classList.remove('bg-amber-400', 'text-slate-950', 'border-amber-200');
       titleBtn.classList.add('bg-slate-800', 'text-white', 'border-slate-500');
     }
-    stopBattleBgm();
+    stopAllBgm();
     showToast('🔇 効果音・BGMをOFF（サイレント）にしました');
   }
 }

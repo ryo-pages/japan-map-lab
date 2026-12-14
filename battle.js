@@ -1352,7 +1352,7 @@ function handleBattleKeyInput(ch) {
     if (!startsCur) {
       state.battle.allowExtraN = false;
       state.battle.typedConfirmed += 'n';
-      playSound('click');
+      playSound('type');
       renderBattleTypingUI();
       return;
     }
@@ -1364,7 +1364,7 @@ function handleBattleKeyInput(ch) {
   const prefix = curTok.options.find(o => o.startsWith(candidate));
 
   if (exact) {
-    playSound('click');
+    playSound('type');
     state.battle.typedConfirmed += exact;
     state.battle.typedBuf = '';
     state.battle.allowExtraN = (curTok.kana === 'ん' && exact === 'n');
@@ -1400,7 +1400,7 @@ function handleBattleKeyInput(ch) {
       renderBattleTypingUI();
     }
   } else if (prefix) {
-    playSound('click');
+    playSound('type');
     state.battle.typedBuf = candidate;
     renderBattleTypingUI();
   } else {
@@ -1467,7 +1467,7 @@ function triggerSpecialSkill() {
   document.getElementById('arena-special-effect').textContent = effText;
   document.getElementById('arena-log').textContent = `💥 必殺技「${eqData.skillName}」発動！ ${effText}`;
 
-  playSound('fanfare');
+  playSound(eqData.skillType === 'heal' || eqData.skillType === 'barrier' ? 'heal' : 'skill');
   BattleFX.play(eqData.skillType);
 
   ov.classList.remove('hidden');
