@@ -57,12 +57,12 @@
 
       <!-- モード選択グリッド（ゲーム機メニュー風） -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
-        <!-- メイン推しモード：⚔️ 陣取りタイピングバトル -->
+        <!-- メイン推しモード：⚔️ 天下統一タイピングバトル -->
         <button onclick="enterGameMode('battle')" class="title-card lg:col-span-6 text-left rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-rose-700 via-red-800 to-amber-900 border-[3px] border-amber-400 text-white flex flex-col justify-between gap-4 min-h-[210px] sm:min-h-[250px]">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-1.5">
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold tracking-wide shadow">🔥 いちおしメインゲーム！</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-wide drop-shadow">⚔️ 陣取りバトル</h2>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-wide drop-shadow">⚔️ 天下統一バトル</h2>
               <p class="text-xs sm:text-sm text-amber-100/95 font-bold leading-relaxed">
                 47都道府県の武将・偉人とタイピング合戦！<br>
                 必殺技を集めて日本全国を統一しよう！
@@ -157,14 +157,14 @@
 
       <!-- モード切替タブ（いつでも切替可能） -->
       <nav class="flex items-center bg-black/50 p-1 rounded-2xl border border-amber-500/35 gap-1 overflow-x-auto max-w-full" aria-label="学習モード切替">
+        <button onclick="switchMode('battle')" id="tab-battle" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
+          <span>⚔️</span><span>天下統一バトル</span>
+        </button>
         <button onclick="switchMode('explore')" id="tab-explore" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
           <span>🔍</span><span>たんけん</span>
         </button>
         <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
           <span>🎯</span><span>クイズ</span>
-        </button>
-        <button onclick="switchMode('battle')" id="tab-battle" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
-          <span>⚔️</span><span>陣取りバトル</span>
         </button>
         <button onclick="switchMode('board')" id="tab-board" class="mode-tab px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1 whitespace-nowrap">
           <span>🖥️</span><span>電子黒板</span>
@@ -1041,7 +1041,7 @@
           <label class="block font-bold text-slate-700 mb-1">最初に開くモード</label>
           <select id="url-gen-mode" onchange="updateGeneratedURL()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
             <option value="quiz">🎯 クイズモード（即スタート）</option>
-            <option value="battle">⚔️ 陣取りタイピングバトル</option>
+            <option value="battle">⚔️ 天下統一タイピングバトル</option>
             <option value="explore">🔍 たんけんモード</option>
             <option value="board">🖥️ 電子黒板モード</option>
             <option value="blank">📄 白地図メーカー</option>
