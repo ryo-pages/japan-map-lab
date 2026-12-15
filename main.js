@@ -1507,6 +1507,22 @@ function downloadBlankMapPNG() {
     clone.setAttribute('width', '1200');
     clone.setAttribute('height', '1200');
 
+    // 白地図PNGには不要なレイヤー（山脈・川・特産アイコン・天下統一枠・自宅マーク）を確実に削除
+    ['terrain-layer', 'icons-layer', 'tenka-outline-layer', 'home-badge-layer'].forEach(id => {
+      const el = clone.querySelector(`#${id}`);
+      if (el) el.remove();
+    });
+
+    // 印刷コスト削減のため、保存時のみ海をごく薄い水色（白設定時は真っ白）にし、グリッドと影も外す
+    const whiteSea = !!(document.getElementById('blank-opt-sea') && document.getElementById('blank-opt-sea').checked);
+    const seaFill = whiteSea ? '#ffffff' : '#edf6fc';
+    const seaBg = clone.querySelector('#svg-sea-bg');
+    if (seaBg) seaBg.setAttribute('fill', seaFill);
+    const seaGrid = clone.querySelector('#svg-sea-grid');
+    if (seaGrid) seaGrid.remove();
+    const prefLayer = clone.querySelector('#prefectures-layer');
+    if (prefLayer) prefLayer.removeAttribute('filter');
+
     const svgData = new XMLSerializer().serializeToString(clone);
     const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1516,8 +1532,7 @@ function downloadBlankMapPNG() {
       canvas.width = 1200;
       canvas.height = 1200;
       const ctx = canvas.getContext('2d');
-      const whiteSea = document.getElementById('blank-opt-sea').checked;
-      ctx.fillStyle = whiteSea ? '#ffffff' : '#5cc4f5';
+      ctx.fillStyle = seaFill;
       ctx.fillRect(0, 0, 1200, 1200);
       ctx.drawImage(img, 0, 0, 1200, 1200);
       URL.revokeObjectURL(url);
@@ -1527,7 +1542,7 @@ function downloadBlankMapPNG() {
       link.href = canvas.toDataURL('image/png');
       link.click();
       playSound('fanfare');
-      showToast('⬇️ 白地図画像をPNGで保存しました！');
+      showToast('⬇️ 印刷用白地図（PNG）を保存しました！');
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
